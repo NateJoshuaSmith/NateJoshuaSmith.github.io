@@ -155,15 +155,13 @@
       "demo": ""
     },
     {
-      "name": "SpotFinder",
-      "summary": "The first version of my skate-spot app: an interactive map where you can add spots with photos and comments, and drag pins to move them.",
+      "name": "Discover Weekly Saver",
+      "summary": "Uses the Spotify API to save each week's Discover Weekly tracks into a playlist that keeps them.",
       "tech": [
-        "Swift",
-        "SwiftUI",
-        "MapKit",
-        "Firebase"
+        "JavaScript",
+        "Spotify API"
       ],
-      "repo": "https://github.com/NateJoshuaSmith/SpotFinder",
+      "repo": "https://github.com/NateJoshuaSmith/DiscoverWeekly-Playlist-Saver",
       "demo": ""
     },
     {
@@ -176,16 +174,6 @@
         "YouTube API"
       ],
       "repo": "https://github.com/NateJoshuaSmith/Spotify-Youtube-App",
-      "demo": ""
-    },
-    {
-      "name": "Discover Weekly Saver",
-      "summary": "Uses the Spotify API to save each week's Discover Weekly tracks into a playlist that keeps them.",
-      "tech": [
-        "JavaScript",
-        "Spotify API"
-      ],
-      "repo": "https://github.com/NateJoshuaSmith/DiscoverWeekly-Playlist-Saver",
       "demo": ""
     }
   ]
