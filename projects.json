@@ -53,6 +53,20 @@
       "resume": "resume.pdf"
     }
   },
+  "experience": [
+    {
+      "role": "Computer Science Tutor",
+      "org": "Saddleback College",
+      "dates": "2024 – 2025",
+      "summary": "Tutored students in Java, C++, and data structures, guiding them with questions instead of answers so they learned to solve problems on their own."
+    },
+    {
+      "role": "Account Executive",
+      "org": "Omega Accounting Solutions",
+      "dates": "2023 – 2024",
+      "summary": "Main point of contact for client accounts, keeping them active and bringing in repeat business, and found new sales opportunities through market research."
+    }
+  ],
   "projects": [
     {
       "name": "Total War LLM General",

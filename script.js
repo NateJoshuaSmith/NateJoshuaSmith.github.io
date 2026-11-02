@@ -127,6 +127,16 @@ function renderCard(project) {
   ]);
 }
 
+function renderJob(job) {
+  return el("li", {}, [
+    el("div", { class: "timeline-head" }, [
+      el("h3", {}, [job.role, el("span", { class: "org", text: ` · ${job.org}` })]),
+      el("span", { class: "dates", text: job.dates }),
+    ]),
+    el("p", { text: job.summary }),
+  ]);
+}
+
 function revealOnScroll() {
   const items = document.querySelectorAll(".reveal");
   if (!("IntersectionObserver" in window)) {
@@ -160,6 +170,7 @@ async function main() {
       .getElementById("featured")
       .replaceChildren(...data.projects.filter((p) => p.featured).map(renderFeature));
     list.replaceChildren(...data.projects.filter((p) => !p.featured).map(renderCard));
+    document.getElementById("experience-list").replaceChildren(...(data.experience || []).map(renderJob));
   } catch {
     list.replaceChildren(
       el("li", { class: "card" }, [
