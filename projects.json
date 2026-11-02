@@ -1,0 +1,192 @@
+{
+  "profile": {
+    "name": "Nathan Smith",
+    "tagline": "Software developer",
+    "intro": "I build iOS apps, backend services, and AI-powered tools. Here are some projects I've made.",
+    "about": [
+      "I'm a computer science student at Cal State Fullerton (B.S., expected December 2027) and a software developer who likes building things people actually use, from a skate-spot app for iPhone to a subscription tracker that watches your bank accounts.",
+      "Lately I've been focused on AI. My current project puts Claude in command of the enemy army in Napoleon: Total War, with every order checked by code before the game sees it. I also build with AI every day: Cursor writes code from GitHub issues, Claude Code reviews each pull request, and CI checks every change before it merges.",
+      "Outside of code, I like to surf and run."
+    ],
+    "skills": [
+      {
+        "group": "AI",
+        "items": [
+          "Claude API",
+          "LLM integration",
+          "Prompt engineering",
+          "AI agents",
+          "Claude Code",
+          "Cursor"
+        ]
+      },
+      {
+        "group": "Languages",
+        "items": [
+          "Swift",
+          "Python",
+          "TypeScript",
+          "JavaScript",
+          "SQL",
+          "Lua"
+        ]
+      },
+      {
+        "group": "Tools",
+        "items": [
+          "SwiftUI",
+          "Firebase",
+          "Node.js",
+          "Express",
+          "PostgreSQL",
+          "Prisma",
+          "Docker",
+          "GitHub Actions",
+          "pytest"
+        ]
+      }
+    ],
+    "links": {
+      "github": "https://github.com/NateJoshuaSmith",
+      "linkedin": "https://www.linkedin.com/in/nathanjoshuasmith/",
+      "email": "natejsmith54@gmail.com",
+      "resume": "resume.pdf"
+    }
+  },
+  "projects": [
+    {
+      "name": "Total War LLM General",
+      "summary": "A mod where Claude replaces the battle AI in Napoleon: Total War and commands the enemy army in real time.",
+      "highlights": [
+        "A Lua script inside the battle streams every unit's state to Python every 3 seconds",
+        "Claude picks orders from a fixed menu, and Python checks each one against the live unit list before the game sees it",
+        "If a Claude call fails or is slow, the game's own AI takes over, so a battle never stalls",
+        "CI runs pytest, ruff, import-linter, luacheck, and busted on every pull request"
+      ],
+      "tech": [
+        "Python",
+        "Lua",
+        "Claude API",
+        "GitHub Actions"
+      ],
+      "status": "In progress",
+      "featured": true,
+      "images": [
+        {
+          "src": "images/total-war-loop.svg",
+          "alt": "Diagram of the loop: the game sends unit state to a Python bridge, Claude picks orders, a validator checks them, and the game carries them out every 3 seconds."
+        }
+      ],
+      "repo": "https://github.com/NateJoshuaSmith/total-war-llm-general",
+      "demo": ""
+    },
+    {
+      "name": "Streetline",
+      "summary": "An iOS app for finding, sharing, and talking about places to skate. Designed and built solo.",
+      "highlights": [
+        "Community map of skate spots with tag, difficulty, and distance filters",
+        "Spot pages with photos, ratings, comments, trick clips, and directions",
+        "Faster map loads from Firestore queries redesigned around composite indexes",
+        "Friends, 1:1 chat, a 24-hour lobby chat, and posts for finding people to skate with",
+        "Report and block tools across posts, comments, chat, and accounts"
+      ],
+      "tech": [
+        "Swift",
+        "SwiftUI",
+        "MapKit",
+        "Firebase",
+        "Firestore",
+        "Google Places API"
+      ],
+      "featured": true,
+      "phone": true,
+      "images": [
+        {
+          "src": "images/streetline-home.jpg",
+          "alt": "Streetline home screen with Map, Skate With, Favorites, and Lobby buttons"
+        },
+        {
+          "src": "images/streetline-map.jpg",
+          "alt": "Streetline map with a skate spot pin, its details card, and filters"
+        },
+        {
+          "src": "images/streetline-spot-detail.jpg",
+          "alt": "Streetline spot detail page"
+        }
+      ],
+      "repo": "https://github.com/NateJoshuaSmith/StreetLine",
+      "demo": ""
+    },
+    {
+      "name": "ChargeWatch",
+      "summary": "Links your bank accounts, finds your subscriptions automatically, and reminds you before anything renews. A solo REST API in strict TypeScript that stores money as integer cents to avoid rounding errors, with CI that runs lint, type check, format, and build on every pull request.",
+      "tech": [
+        "TypeScript",
+        "Node.js",
+        "Express",
+        "PostgreSQL",
+        "Prisma",
+        "Docker",
+        "GitHub Actions"
+      ],
+      "repo": "https://github.com/NateJoshuaSmith/ChargeWatch",
+      "demo": ""
+    },
+    {
+      "name": "nctrack",
+      "summary": "A command-line tracker for NeetCode 150 practice. It logs attempts and notes, and schedules reviews with a simplified SM-2 spaced-repetition algorithm.",
+      "tech": [
+        "Python",
+        "SQLite",
+        "pytest"
+      ],
+      "repo": "https://github.com/NateJoshuaSmith/leetcode-srs",
+      "demo": ""
+    },
+    {
+      "name": "World DB Economic Indicators",
+      "summary": "Led a 4-person team that extended the World database with GDP, trade, and labor tables for 22 countries using World Bank data, and wrote 12 analytical SQL queries with joins, subqueries, and ranking.",
+      "tech": [
+        "MySQL",
+        "SQL",
+        "Database design"
+      ],
+      "repo": "https://github.com/NateJoshuaSmith/database-design",
+      "demo": ""
+    },
+    {
+      "name": "SpotFinder",
+      "summary": "The first version of my skate-spot app: an interactive map where you can add spots with photos and comments, and drag pins to move them.",
+      "tech": [
+        "Swift",
+        "SwiftUI",
+        "MapKit",
+        "Firebase"
+      ],
+      "repo": "https://github.com/NateJoshuaSmith/SpotFinder",
+      "demo": ""
+    },
+    {
+      "name": "Spotify + YouTube App",
+      "summary": "A full-stack app that pulls tracks from the Spotify API and matches them with playable YouTube videos.",
+      "tech": [
+        "JavaScript",
+        "Node.js",
+        "Spotify API",
+        "YouTube API"
+      ],
+      "repo": "https://github.com/NateJoshuaSmith/Spotify-Youtube-App",
+      "demo": ""
+    },
+    {
+      "name": "Discover Weekly Saver",
+      "summary": "Uses the Spotify API to save each week's Discover Weekly tracks into a playlist that keeps them.",
+      "tech": [
+        "JavaScript",
+        "Spotify API"
+      ],
+      "repo": "https://github.com/NateJoshuaSmith/DiscoverWeekly-Playlist-Saver",
+      "demo": ""
+    }
+  ]
+}

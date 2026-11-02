@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nathan Smith | Software Developer</title>
+  <meta name="description" content="Projects by Nathan Smith: iOS apps, backend services, and AI-powered tools.">
+  <meta property="og:title" content="Nathan Smith | Software Developer">
+  <meta property="og:description" content="Projects by Nathan Smith: iOS apps, backend services, and AI-powered tools.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://natejoshuasmith.github.io/">
+  <meta property="og:image" content="https://natejoshuasmith.github.io/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Nathan Smith, software developer, with screenshots of the Streetline iOS app">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#projects">Skip to projects</a>
+
+  <nav class="topbar" aria-label="Sections">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top">Nathan Smith</a>
+      <div class="topbar-links">
+        <a href="#about">About</a>
+        <a href="#projects">Projects</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero" id="top">
+    <div class="wrap hero-inner">
+      <img class="photo" src="photo.jpg" alt="Photo of Nathan Smith" width="160" height="160">
+      <div>
+        <p class="eyebrow" id="tagline">Software developer</p>
+        <h1 id="name">Nathan Smith</h1>
+        <p class="intro" id="intro"></p>
+        <div class="links" id="links"></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="about" class="wrap section reveal" aria-labelledby="about-title">
+      <h2 id="about-title">About</h2>
+      <div class="about">
+        <div class="about-text" id="about-text"></div>
+        <div class="skills" id="skills"></div>
+      </div>
+    </section>
+
+    <section id="projects" class="wrap section" aria-labelledby="projects-title">
+      <h2 id="projects-title">Featured projects</h2>
+      <div class="featured" id="featured"></div>
+
+      <h2 class="more-title">More projects</h2>
+      <ul class="grid" id="project-list" aria-live="polite">
+        <li class="card loading">Loading projects…</li>
+      </ul>
+      <noscript>
+        <p>See all my projects on <a href="https://github.com/NateJoshuaSmith">GitHub</a>.</p>
+      </noscript>
+    </section>
+
+    <section id="contact" class="wrap section contact reveal" aria-labelledby="contact-title">
+      <h2 id="contact-title">Get in touch</h2>
+      <p>Want to talk about a role or a project? Reach me here.</p>
+      <div class="links" id="contact-links"></div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>© <span id="year">2026</span> Nathan Smith</p>
+  </footer>
+</body>
+</html>
