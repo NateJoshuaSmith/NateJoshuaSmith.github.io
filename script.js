@@ -57,7 +57,6 @@ function renderLinks(container, links) {
 
 function renderProfile(profile) {
   document.getElementById("name").textContent = profile.name;
-  document.getElementById("tagline").textContent = profile.tagline;
   document.getElementById("intro").textContent = profile.intro;
   renderLinks(document.getElementById("links"), profile.links);
   renderLinks(document.getElementById("contact-links"), profile.links);
@@ -818,9 +817,40 @@ function startSlides() {
   });
 }
 
+// ---- "and I love to build ___" ----
+// Types each phrase, holds it, deletes it and types the next. The last one
+// stays up a little longer. With reduced motion, the last phrase just shows.
+const BUILDS = ["iOS apps", "backend services", "AI-powered tools", "things people actually use"];
+
+function typeBuilds() {
+  const typed = document.getElementById("typed");
+  if (!typed || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let word = 0;
+  let shown = 0;
+  let deleting = false;
+  typed.textContent = "";
+  function tick() {
+    const text = BUILDS[word];
+    shown += deleting ? -1 : 1;
+    typed.textContent = text.slice(0, shown);
+    let wait = deleting ? 35 : 75; // deleting is quicker than typing
+    if (!deleting && shown === text.length) {
+      deleting = true;
+      wait = word === BUILDS.length - 1 ? 3500 : 1600; // hold the finished phrase
+    } else if (deleting && shown === 0) {
+      deleting = false;
+      word = (word + 1) % BUILDS.length;
+      wait = 350;
+    }
+    setTimeout(tick, wait);
+  }
+  setTimeout(tick, 500);
+}
+
 async function main() {
   document.getElementById("year").textContent = new Date().getFullYear();
   startSlides();
+  typeBuilds();
   startBeach();
   terminalHeadings();
   const list = document.getElementById("project-list");

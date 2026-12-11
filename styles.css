@@ -253,15 +253,39 @@ h1 {
   letter-spacing: -0.03em;
 }
 
+/* "and I love to build ___": the blank types out a few things in turn. */
+.builds {
+  margin: 10px 0 0;
+  font-size: clamp(1.25rem, 3.2vw, 1.6rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.typed { color: var(--accent); }
+/* On narrow screens the typed phrase gets its own line, so the text below
+   doesn't jump up and down as longer phrases wrap. */
+@media (max-width: 600px) {
+  .typed { display: block; min-height: 1.3em; }
+}
+
 .intro {
   max-width: 56ch;
-  margin: 16px 0 24px;
+  margin: 14px 0 24px;
   color: var(--muted);
   font-size: 1.15rem;
 }
 
-/* A text cursor after the intro, like a terminal prompt. */
-.intro::after {
+/* Hidden on screen but read by screen readers. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* A text cursor after the typed words, like a terminal prompt. */
+.typed::after {
   content: "";
   display: inline-block;
   width: 2px;
@@ -597,7 +621,7 @@ h2.terminal {
     opacity: 1;
     transform: none;
   }
-  .intro::after { animation: blink 1s steps(1) infinite; }
+  .typed::after { animation: blink 1s steps(1) infinite; }
   .terminal .cmd::after { animation: blink 1s steps(1) infinite; }
 
   /* Back waves move slower than front waves, which gives a sense of depth. */
