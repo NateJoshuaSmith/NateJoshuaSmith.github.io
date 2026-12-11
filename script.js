@@ -654,6 +654,7 @@ function startSlides() {
     // Coming from above, a tall view starts at its top; from below, its bottom.
     slides[k].scrollTop = k > current ? 0 : slides[k].scrollHeight;
     current = k;
+    if (k > 0) root.classList.add("moved"); // hides the "scroll" hint for good
     movedAt = performance.now();
     place();
     const { pathname, search } = window.location;
