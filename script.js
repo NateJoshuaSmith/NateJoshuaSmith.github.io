@@ -645,7 +645,7 @@ function startSlides() {
       s.style.transform = `translateY(${(k - current) * 100}%)`;
     });
     navLinks.forEach((a) => {
-      a.classList.toggle("active", current > 0 && a.getAttribute("href") === `#${ids[current]}`);
+      a.classList.toggle("active", a.getAttribute("href") === `#${ids[current]}`);
     });
   }
 

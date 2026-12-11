@@ -105,6 +105,7 @@ h1, h2, h3, .brand { font-family: var(--heading); }
   text-decoration: none;
 }
 .topbar-links a:hover { color: var(--text); }
+.topbar-links .home-link { display: none; }
 
 /* Header */
 .hero {
@@ -644,6 +645,12 @@ h2.terminal {
 
 @media (max-width: 440px) {
   .brand { display: none; }
+  .topbar-links .home-link { display: inline; } /* the way back to the start page */
   .topbar-inner { justify-content: center; }
-  .topbar-links { gap: 18px; }
+  .topbar-links { gap: 14px; }
+  .topbar-links a { font-size: 0.9rem; }
+}
+@media (max-width: 360px) {
+  .topbar-links { gap: 10px; }
+  .topbar-links a { font-size: 0.82rem; }
 }
