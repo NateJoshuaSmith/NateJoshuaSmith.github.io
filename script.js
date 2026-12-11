@@ -492,7 +492,7 @@ function startBeach() {
   const night = isNight();
   hero.classList.toggle("night", night);
   const stars = makeStars(beach);
-  if (night) sun.textContent = sphereText(0, true); // the moon doesn't spin
+  sun.textContent = sphereText(0, true); // always the moon, day or night (it doesn't spin)
 
   // How many characters fit across, and how big one character cell is.
   let cols = 0;
@@ -527,7 +527,6 @@ function startBeach() {
   let t = 0;
   let tick = 0;
   function frame() {
-    if (!night) sun.textContent = sphereText(t * 0.1, false); // about one turn a minute
     const grid = sceneGrid(cols, t);
     drawVisitors(grid, visitors, cols, t);
     placeBoat(boatEl, visitors.boat, sea, cell, t);
