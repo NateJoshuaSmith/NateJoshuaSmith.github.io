@@ -18,8 +18,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
-  <link rel="stylesheet" href="styles.css?v=2">
-  <script src="script.js?v=2" defer></script>
+  <link rel="stylesheet" href="styles.css?v=9">
+  <script src="script.js?v=11" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#projects">Skip to projects</a>
@@ -37,8 +37,16 @@
   </nav>
 
   <header class="hero" id="top">
+    <!-- Decorative ASCII beach behind the header. script.js draws and animates it. -->
+    <div class="beach" aria-hidden="true">
+      <pre class="sun" id="sun"></pre>
+      <span class="gull gull-1">\v/</span>
+      <span class="gull gull-2">-v-</span>
+      <span class="gull gull-3">/v\</span>
+      <pre class="sea" id="sea"></pre>
+    </div>
     <div class="wrap hero-inner">
-      <img class="photo" src="photo.jpg" alt="Photo of Nathan Smith" width="160" height="160">
+      <img class="photo" src="photo.jpg?v=2" alt="Photo of Nathan Smith" width="160" height="160">
       <div>
         <p class="eyebrow" id="tagline">Software developer</p>
         <h1 id="name">Nathan Smith</h1>
@@ -50,7 +58,7 @@
 
   <main>
     <section id="about" class="wrap section reveal" aria-labelledby="about-title">
-      <h2 id="about-title">About</h2>
+      <h2 id="about-title" data-cmd="cat about.md">About</h2>
       <div class="about">
         <div class="about-text" id="about-text"></div>
         <div class="skills" id="skills"></div>
@@ -58,10 +66,10 @@
     </section>
 
     <section id="projects" class="wrap section" aria-labelledby="projects-title">
-      <h2 id="projects-title">Featured projects</h2>
+      <h2 id="projects-title" data-cmd="ls ~/projects --featured">Featured projects</h2>
       <div class="featured" id="featured"></div>
 
-      <h2 class="more-title">More projects</h2>
+      <h2 class="more-title" data-cmd="ls ~/projects">More projects</h2>
       <ul class="grid" id="project-list" aria-live="polite">
         <li class="card loading">Loading projects…</li>
       </ul>
@@ -71,12 +79,12 @@
     </section>
 
     <section id="experience" class="wrap section reveal" aria-labelledby="experience-title">
-      <h2 id="experience-title">Experience</h2>
+      <h2 id="experience-title" data-cmd="cat experience.log">Experience</h2>
       <ol class="timeline" id="experience-list"></ol>
     </section>
 
     <section id="contact" class="wrap section contact reveal" aria-labelledby="contact-title">
-      <h2 id="contact-title">Get in touch</h2>
+      <h2 id="contact-title" data-cmd="./contact.sh">Get in touch</h2>
       <p>Want to talk about a role or a project? Reach me here.</p>
       <div class="links" id="contact-links"></div>
     </section>

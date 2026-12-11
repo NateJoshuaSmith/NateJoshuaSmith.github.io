@@ -38,7 +38,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
-  scroll-padding-top: 72px;
+  scroll-padding-top: 57px; /* the height of the sticky nav bar */
 }
 
 body {
@@ -108,9 +108,119 @@ h1, h2, h3, .brand { font-family: var(--heading); }
 
 /* Header */
 .hero {
-  padding: 80px 0 56px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 80px 0 230px; /* extra room at the bottom for the beach */
   background: radial-gradient(600px 320px at 15% 20%, var(--glow), transparent 70%);
 }
+
+/* Beach scene: everything sits behind the header text and ignores clicks. */
+.beach {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* The sun is a spinning ASCII sphere that script.js redraws as text.
+   The gradient shows through the characters (background-clip: text). */
+.sun {
+  position: absolute;
+  right: 6%;
+  top: 6px; /* high in the top-right corner of the sky */
+  font-size: 5.5px;
+  font-weight: 700;
+  color: transparent;
+  background: linear-gradient(160deg, #f8fafc, #cbd5e1 60%, #94a3b8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 14px rgb(226 232 240 / 0.25));
+}
+
+.beach pre,
+.gull {
+  margin: 0;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  line-height: 1;
+  white-space: pre;
+}
+
+.gull {
+  position: absolute;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+/* Gulls stay in the strip of sky above the text (the hero's top padding). */
+.gull-1 { top: 22px; left: 55%; }
+.gull-2 { top: 46px; left: 70%; font-size: 11px; }
+.gull-3 { top: 10px; left: 82%; font-size: 12px; }
+
+/* The sea: rows of characters, colored lighter at the surface and deeper below. */
+.sea {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.05;
+}
+.sea { pointer-events: auto; cursor: pointer; } /* click the water for ripples */
+.sea .w0 { color: #cffafe; }
+.sea .w1 { color: #67e8f9; }
+.sea .w2 { color: #22d3ee; }
+.sea .w3 { color: #06b6d4; }
+.sea .w4 { color: #0891b2; }
+.sea .shallow  { color: #67e8f9; opacity: 0.6; }
+.sea .foam     { color: #f8fafc; }
+.sea .sand-wet { color: #b08b62; }
+.sea .sand-dry { color: #e7cfa4; opacity: 0.75; }
+.sea .shell    { color: #f9a8d4; }
+.sea .starfish { color: #fb923c; font-weight: 700; }
+.sea .wake    { color: #f8fafc; opacity: 0.7; }
+.sea .glow    { color: #fbbf24; opacity: 0.45; }
+
+/* The sailboat floats on its own layer so it can bob and tilt smoothly. */
+.boat {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.05;
+  pointer-events: none;
+  transform-origin: 50% 90%; /* tilt around the bottom of the hull */
+  transition: transform 0.07s linear; /* smooth between animation frames */
+}
+.boat .sail     { color: #f5f5f4; }
+.boat .flag     { color: #f87171; }
+.boat .hull     { color: #d6a77a; }
+.boat .sail-fill { color: #d6d3d1; opacity: 0.7; }
+.boat .hull-fill { color: #a0764f; }
+.boat .lantern,
+.boat .porthole {
+  color: #fde68a;
+  text-shadow: 0 0 6px #fbbf24, 0 0 14px #f59e0b; /* warm glow */
+}
+.sea .fish    { color: #fdba74; }
+.sea .splash,
+.sea .ripple  { color: #ffffff; }
+
+/* Night: a moon instead of the sun, twinkling stars, and the gulls go to sleep.
+   The sun and moon share the same white coloring. */
+.star {
+  position: absolute;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1;
+  color: #e2e8f0;
+  opacity: 0.75;
+}
+.night .gull { display: none; }
 
 .hero-inner {
   display: flex;
@@ -149,6 +259,17 @@ h1 {
   font-size: 1.15rem;
 }
 
+/* A text cursor after the intro, like a terminal prompt. */
+.intro::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 4px;
+  vertical-align: -0.2em;
+  background: var(--accent);
+}
+
 .links {
   display: flex;
   flex-wrap: wrap;
@@ -178,13 +299,79 @@ h1 {
 .button svg { width: 18px; height: 18px; flex: none; }
 
 /* Sections */
-.section { padding-top: 56px; }
+.section { padding-top: 56px; padding-bottom: 56px; }
+
+/* ---- Slides ----
+   script.js wraps the header and each section in a .slide and adds the
+   "slides" class, so the page shows one full-screen view at a time and
+   slides to the next one. Without JavaScript the page scrolls normally. */
+html.slides,
+html.slides body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.slide {
+  position: fixed;
+  top: var(--bar, 57px); /* the nav bar's height, measured by script.js */
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow-y: auto; /* a view taller than the screen scrolls inside */
+  overscroll-behavior: contain;
+  scrollbar-width: none; /* it steps instead of scrolling, so no scrollbar */
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.slides-init .slide { transition: none; }
+.slide::-webkit-scrollbar { display: none; } /* no animation on first load */
+/* Center the view's content; if it's too tall, it starts at the top. */
+.slide > * { width: 100%; }
+.slide > :first-child { margin-top: auto; }
+.slide > :last-child { margin-bottom: auto; }
+/* The header fills its whole view, so the beach sits on the bottom edge. */
+.slide > .hero {
+  flex: 1 0 auto;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide { transition: none; }
+}
+.topbar-links a.active { color: var(--text); }
+/* Solid nav bar, so the view sliding away doesn't show through it. */
+html.slides .topbar { background: var(--bg); }
+/* The slide is already the motion, so sections just fade in. (Moving them
+   would also make a view briefly taller than the screen.) */
+html.slides .reveal { transform: none; }
 
 h2 {
   margin: 0 0 20px;
   font-size: clamp(1.5rem, 4vw, 1.9rem);
   letter-spacing: -0.02em;
 }
+
+/* Terminal-style headings (script.js types the command in). */
+h2.terminal {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: clamp(1.2rem, 3.4vw, 1.55rem);
+  letter-spacing: 0;
+}
+.terminal .prompt { color: var(--accent); }
+.terminal .cmd::after {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-left: 3px;
+  vertical-align: -0.15em;
+  background: var(--accent);
+  opacity: 0.8;
+}
+.terminal.done .cmd::after { display: none; }
 
 /* About */
 .about {
@@ -409,6 +596,23 @@ h2 {
     opacity: 1;
     transform: none;
   }
+  .intro::after { animation: blink 1s steps(1) infinite; }
+  .terminal .cmd::after { animation: blink 1s steps(1) infinite; }
+
+  /* Back waves move slower than front waves, which gives a sense of depth. */
+  /* Gulls glide across with CSS; script.js swaps their characters to flap. */
+  .gull { animation: fly 34s linear infinite; }
+  .gull-2 { animation-duration: 46s; animation-delay: -20s; }
+  .gull-3 { animation-duration: 40s; animation-delay: -8s; }
+}
+
+@keyframes fly {
+  from { left: -40px; }
+  to   { left: 100%; }
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -421,7 +625,12 @@ h2 {
 }
 
 @media (max-width: 640px) {
-  .hero { padding: 48px 0 32px; }
+  .hero { padding: 48px 0 170px; }
+  .sun { font-size: 4px; right: 12px; top: 6px; }
+  .sea, .boat { font-size: 10px; }
+  .gull-1 { top: 10px; }
+  .gull-2 { top: 26px; }
+  .gull-3 { top: 4px; }
   .hero-inner {
     flex-direction: column;
     align-items: flex-start;
