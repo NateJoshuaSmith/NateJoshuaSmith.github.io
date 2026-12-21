@@ -100,11 +100,53 @@ function heading(project) {
   ]);
 }
 
+// The parts of a case study, in the order they show.
+const CASE_STUDY_PARTS = [
+  ["problem", "The problem"],
+  ["approach", "How I built it"],
+  ["hardest_decision", "The hardest call"],
+  ["results", "Results"],
+  ["next", "What I'd do next"],
+];
+
+// Anything from "TODO:" on is a note to myself, so it never shows on the page.
+function withoutTodo(text) {
+  return String(text || "").split("TODO:")[0].trim();
+}
+
+// An expandable "cat case-study.md" section. A plain <details>, so it opens
+// without JavaScript and with the keyboard.
+function caseStudy(study) {
+  const parts = [];
+  for (const [key, title] of CASE_STUDY_PARTS) {
+    const value = study[key];
+    let body = null;
+    if (Array.isArray(value)) {
+      const items = value.map(withoutTodo).filter(Boolean);
+      if (items.length) body = el("ul", {}, items.map((t) => el("li", { text: t })));
+    } else if (withoutTodo(value)) {
+      body = el("p", { text: withoutTodo(value) });
+    }
+    if (body) parts.push(el("section", { class: `case-${key}` }, [el("h4", { text: title }), body]));
+  }
+  if (!parts.length) return null;
+  const summary = el("summary", {}, [
+    el("span", { class: "case-cmd", "aria-hidden": "true" }, [
+      el("span", { class: "prompt", text: "$" }),
+      " cat case-study.md",
+    ]),
+    el("span", { class: "case-label", text: "Read the case study" }),
+  ]);
+  return el("details", { class: "case-study" }, [summary, el("div", { class: "case-body" }, parts)]);
+}
+
 function renderFeature(project) {
   const images = (project.images || []).map((img) =>
     el("img", { src: img.src, alt: img.alt, loading: "lazy" }),
   );
-  const media = el("div", { class: project.phone ? "feature-media phones" : "feature-media" }, images);
+  const media = images.length
+    ? el("div", { class: project.phone ? "feature-media phones" : "feature-media" }, images)
+    : null;
   const text = el("div", {}, [
     heading(project),
     el("p", { class: "summary", text: project.summary }),
@@ -114,7 +156,8 @@ function renderFeature(project) {
     chips(project.tech, "Built with"),
     projectLinks(project),
   ]);
-  return el("article", { class: "feature reveal" }, [text, media]);
+  const study = project.case_study ? caseStudy(project.case_study) : null;
+  return el("article", { class: media ? "feature reveal" : "feature no-media reveal" }, [text, media, study]);
 }
 
 function renderCard(project) {
@@ -604,217 +647,36 @@ function terminalHeadings() {
   });
 }
 
-// ---- Slides: one full-screen view at a time ----
-// The header and each section become their own view. Scrolling, swiping,
-// the arrow keys or a nav link slide the page to the next view. A view
-// taller than the screen (Projects) scrolls inside first; once you reach
-// its end, the next scroll moves on.
+// ---- Scrolling ----
+// The page is one normal scroll. This only hides the "scroll" hint once you've
+// scrolled, and lights up the nav link for the section you're looking at.
 
-function startSlides() {
-  const bar = document.querySelector(".topbar");
-  const groups = [
-    [document.getElementById("top")],
-    ...[...document.querySelectorAll("main > section")].map((s) => [s]),
-  ];
-  const footer = document.querySelector("body > footer");
-  if (footer) groups[groups.length - 1].push(footer); // footer shares the last view
-  const slides = groups.map((els) => {
-    const slide = document.createElement("div");
-    slide.className = "slide";
-    els[0].before(slide);
-    slide.append(...els);
-    return slide;
-  });
-  const ids = groups.map((g) => g[0].id);
-  const navLinks = [...document.querySelectorAll('.topbar a[href^="#"]')];
-
+function trackScroll() {
   const root = document.documentElement;
-  const setBar = () => root.style.setProperty("--bar", `${bar.offsetHeight}px`);
-  setBar();
-  window.addEventListener("resize", setBar);
-  root.classList.add("slides", "slides-init");
-
-  const fromHash = ids.indexOf(window.location.hash.slice(1));
-  let current = fromHash > 0 ? fromHash : 0;
-  let movedAt = -Infinity; // when the last slide started moving
-
-  function place() {
-    slides.forEach((s, k) => {
-      s.style.transform = `translateY(${(k - current) * 100}%)`;
-    });
-    navLinks.forEach((a) => {
-      a.classList.toggle("active", a.getAttribute("href") === `#${ids[current]}`);
-    });
-  }
-
-  function go(k) {
-    k = Math.max(0, Math.min(slides.length - 1, k));
-    if (k === current) return;
-    // Coming from above, a tall view starts at its top; from below, its bottom.
-    slides[k].scrollTop = k > current ? 0 : slides[k].scrollHeight;
-    current = k;
-    if (k > 0) root.classList.add("moved"); // hides the "scroll" hint for good
-    movedAt = performance.now();
-    place();
-    const { pathname, search } = window.location;
-    history.replaceState(null, "", k === 0 ? pathname + search : `${pathname}${search}#${ids[k]}`);
-  }
-
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const busy = () => performance.now() - movedAt < 600; // a move just started
-
-  // Stops inside a view that's taller than the screen (Projects): the top
-  // of each heading and project card, plus extra stops inside any card
-  // that's itself taller than the screen. No stops means the view fits.
-  function stopsIn(s) {
-    const max = s.scrollHeight - s.clientHeight;
-    if (max <= 24) return [0]; // a few pixels of overflow is just padding
-    const base = s.getBoundingClientRect().top - s.scrollTop;
-    const tops = [...s.querySelectorAll("h2, .featured > *, .grid > *")].map(
-      (n) => n.getBoundingClientRect().top - base - 24, // a little space above
-    );
-    const ys = [0, ...tops, max].map((y) => Math.round(Math.max(0, Math.min(max, y)))).sort((a, b) => a - b);
-    const stops = [];
-    for (const y of ys) {
-      // Skip stops that are too close together (like a heading and its first card).
-      if (!stops.length || y - stops[stops.length - 1] >= 120) stops.push(y);
+  const hide = () => {
+    if (window.scrollY > 40) {
+      root.classList.add("moved");
+      window.removeEventListener("scroll", hide);
     }
-    // The very bottom is always the last stop.
-    const last = stops.length - 1;
-    if (stops[last] !== max) {
-      if (last > 0 && max - stops[last] < 120) stops[last] = max;
-      else stops.push(max);
-    }
-    // Never jump more than a screen: add stops inside very tall cards.
-    const filled = [stops[0]];
-    for (const y of stops.slice(1)) {
-      let prev = filled[filled.length - 1];
-      while (y - prev > s.clientHeight) {
-        prev += Math.round(s.clientHeight * 0.85);
-        filled.push(prev);
-      }
-      filled.push(y);
-    }
-    return filled;
-  }
+  };
+  window.addEventListener("scroll", hide, { passive: true });
+  hide();
 
-  // Move one step: to the next stop inside a tall view, or else to the
-  // next view. Everything snaps; nothing scrolls freely.
-  function step(dir) {
-    const s = slides[current];
-    const y = s.scrollTop;
-    const stops = stopsIn(s);
-    const next = dir > 0 ? stops.find((v) => v > y + 4) : stops.reverse().find((v) => v < y - 4);
-    if (next === undefined) {
-      go(current + dir);
-      return;
-    }
-    s.scrollTo({ top: next, behavior: still ? "auto" : "smooth" });
-    movedAt = performance.now();
-  }
-
-  place();
-  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("slides-init")));
-
-  // Mouse wheel and trackpad. One swipe moves one step. After you lift your
-  // fingers, a trackpad keeps sending fading "momentum" scroll events for a
-  // second or more, so a new swipe is spotted by a sudden jump in speed (or
-  // a change of direction), not by waiting for the events to stop.
-  let lastWheel = -Infinity;
-  let lastAbs = 0; // size of the previous scroll event
-  let lastDir = 0;
-  let used = false; // this swipe already moved (or started during a move)
-  let pending = 0; // scroll collected toward the next step
-  window.addEventListener(
-    "wheel",
-    (e) => {
-      if (e.ctrlKey) return; // pinch to zoom
-      e.preventDefault(); // the page never scrolls on its own
-      const now = performance.now();
-      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY; // lines to pixels
-      const dir = Math.sign(dy);
-      const abs = Math.abs(dy);
-      if (!dir) return;
-      const paused = now - lastWheel > 150;
-      const freshSwipe = !busy() && (dir !== lastDir || (abs > 8 && abs > lastAbs * 1.6));
-      if (paused || (used && freshSwipe)) {
-        used = false;
-        pending = 0;
-      }
-      lastWheel = now;
-      lastAbs = abs;
-      lastDir = dir;
-      if (used) return;
-      if (busy()) {
-        used = true; // started during a move; ignore the rest of it
-        return;
-      }
-      pending += dy;
-      if (Math.abs(pending) >= 15) {
-        used = true;
-        step(Math.sign(pending));
+  if (!("IntersectionObserver" in window)) return;
+  const links = new Map(
+    [...document.querySelectorAll(".topbar-links a[href^='#']")].map((a) => [a.getAttribute("href").slice(1), a]),
+  );
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        links.forEach((a) => a.classList.remove("active"));
+        links.get(entry.target.id)?.classList.add("active");
       }
     },
-    { passive: false },
+    { rootMargin: "-45% 0px -50% 0px" }, // the section crossing the middle of the screen
   );
-
-  // Keyboard: arrows, Page Up/Down and space step; Home and End jump.
-  window.addEventListener("keydown", (e) => {
-    if (e.altKey || e.ctrlKey || e.metaKey) return;
-    if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
-    if (e.key === " " && e.target.closest?.("a, button")) return;
-    if (e.key === "Home" || e.key === "End") {
-      e.preventDefault();
-      go(e.key === "Home" ? 0 : slides.length - 1);
-      return;
-    }
-    const dir = { ArrowDown: 1, PageDown: 1, " ": e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[e.key];
-    if (!dir) return;
-    e.preventDefault();
-    if (!busy()) step(dir);
-  });
-
-  // Touch: one swipe up or down is one step, the same as the trackpad.
-  let touchY = null;
-  window.addEventListener(
-    "touchstart",
-    (e) => {
-      touchY = e.touches.length === 1 ? e.touches[0].clientY : null;
-    },
-    { passive: true },
-  );
-  window.addEventListener(
-    "touchmove",
-    (e) => {
-      if (e.touches.length === 1) e.preventDefault(); // no free scrolling; pinch zoom still works
-    },
-    { passive: false },
-  );
-  window.addEventListener(
-    "touchend",
-    (e) => {
-      if (touchY === null) return;
-      const dy = touchY - e.changedTouches[0].clientY;
-      touchY = null;
-      if (Math.abs(dy) >= 40 && !busy()) step(Math.sign(dy));
-    },
-    { passive: true },
-  );
-
-  // Nav links slide to their view instead of jumping.
-  document.addEventListener("click", (e) => {
-    const link = e.target.closest?.('a[href^="#"]');
-    const k = link ? ids.indexOf(link.getAttribute("href").slice(1)) : -1;
-    if (k < 0) return;
-    e.preventDefault();
-    go(k);
-  });
-
-  // Tabbing to a link in another view brings that view in.
-  document.addEventListener("focusin", (e) => {
-    const k = slides.findIndex((s) => s.contains(e.target));
-    if (k >= 0 && k !== current) go(k);
-  });
+  document.querySelectorAll("main > section[id]").forEach((s) => observer.observe(s));
 }
 
 // ---- "and I love to build ___" ----
@@ -849,7 +711,7 @@ function typeBuilds() {
 
 async function main() {
   document.getElementById("year").textContent = new Date().getFullYear();
-  startSlides();
+  trackScroll();
   typeBuilds();
   startBeach();
   terminalHeadings();

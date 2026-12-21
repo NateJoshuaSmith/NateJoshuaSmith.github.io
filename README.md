@@ -20,6 +20,26 @@ Edit `projects.json`. Each project is one entry:
 
 `demo` and `status` are optional. Cards show in the order they appear in the file.
 
+Set `"featured": true` to show a project as a big card at the top. Featured cards can also have `highlights` (a list of short lines) and `images` (each with `src` and `alt`).
+
+## Case studies
+
+A featured project can have an optional `case_study`. It shows as a "Read the case study" section that opens under the card. It's a plain `<details>`, so it works without JavaScript and with the keyboard.
+
+```json
+"case_study": {
+  "problem": "2 or 3 sentences: what was wrong and who it hurt.",
+  "approach": "3 or 4 sentences: how it's built, in plain words.",
+  "hardest_decision": "One real tradeoff: what I picked, what I gave up, and why.",
+  "results": ["Concrete numbers the repo backs up, one per line."],
+  "next": "What I'd improve or do differently."
+}
+```
+
+- Every field is optional. A missing or empty field is left off.
+- `results` can be one string or a list. A list shows as bullet points.
+- Only claim what the repo shows. When a number would help but isn't measured yet, write `TODO:` and what to measure. Anything from `TODO:` on is left off the page, so a list item that starts with `TODO:` doesn't show at all.
+
 Contact links are under `profile.links`. Leave one empty to hide it.
 
 ## Preview locally
