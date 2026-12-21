@@ -113,6 +113,12 @@ h1, h2, h3, .brand { font-family: var(--heading); }
   isolation: isolate;
   overflow: hidden;
   padding: 80px 0 230px; /* extra room at the bottom for the beach */
+  /* The header fills the first screen, so the beach sits on its bottom edge. */
+  min-height: calc(100vh - 57px);
+  min-height: calc(100svh - 57px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   background: radial-gradient(600px 320px at 15% 20%, var(--glow), transparent 70%);
 }
 
@@ -172,7 +178,7 @@ h1, h2, h3, .brand { font-family: var(--heading); }
 .sea { pointer-events: auto; cursor: pointer; } /* click the water for ripples */
 
 /* "scroll v": sits just above the beach (14 rows of 1.05-line-height text)
-   and bobs gently. It fades out once you've moved to another view. */
+   and bobs gently. It fades out once you start scrolling. */
 .scroll-hint {
   position: absolute;
   left: 50%;
@@ -352,52 +358,7 @@ h1 #name { white-space: nowrap; }
 /* Sections */
 .section { padding-top: 56px; padding-bottom: 56px; }
 
-/* ---- Slides ----
-   script.js wraps the header and each section in a .slide and adds the
-   "slides" class, so the page shows one full-screen view at a time and
-   slides to the next one. Without JavaScript the page scrolls normally. */
-html.slides,
-html.slides body {
-  height: 100%;
-  overflow: hidden;
-  overscroll-behavior: none;
-}
-.slide {
-  position: fixed;
-  top: var(--bar, 57px); /* the nav bar's height, measured by script.js */
-  left: 0;
-  right: 0;
-  bottom: 0;
-  overflow-y: auto; /* a view taller than the screen scrolls inside */
-  overscroll-behavior: contain;
-  scrollbar-width: none; /* it steps instead of scrolling, so no scrollbar */
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1);
-}
-.slides-init .slide { transition: none; }
-.slide::-webkit-scrollbar { display: none; } /* no animation on first load */
-/* Center the view's content; if it's too tall, it starts at the top. */
-.slide > * { width: 100%; }
-.slide > :first-child { margin-top: auto; }
-.slide > :last-child { margin-bottom: auto; }
-/* The header fills its whole view, so the beach sits on the bottom edge. */
-.slide > .hero {
-  flex: 1 0 auto;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-@media (prefers-reduced-motion: reduce) {
-  .slide { transition: none; }
-}
 .topbar-links a.active { color: var(--text); }
-/* Solid nav bar, so the view sliding away doesn't show through it. */
-html.slides .topbar { background: var(--bg); }
-/* The slide is already the motion, so sections just fade in. (Moving them
-   would also make a view briefly taller than the screen.) */
-html.slides .reveal { transform: none; }
 
 h2 {
   margin: 0 0 20px;
