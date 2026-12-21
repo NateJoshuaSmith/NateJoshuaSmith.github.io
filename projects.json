@@ -92,7 +92,20 @@
         }
       ],
       "repo": "https://github.com/NateJoshuaSmith/total-war-llm-general",
-      "demo": ""
+      "demo": "",
+      "case_study": {
+        "problem": "The battle AI in Napoleon: Total War is weak and predictable. It makes the same moves every battle, so once you learn them there's no challenge left. I wanted to see if Claude could command the enemy army instead, live, without breaking the game.",
+        "approach": "A small Lua script inside the battle writes every unit's position, men, ammo and morale to a file every 3 seconds. A Python bridge reads that file, turns it into a short text report, and asks Claude for orders with one short Claude Code call per decision. Claude picks from a fixed menu of orders, and Python checks each one against the live unit list before writing an orders file for Lua to carry out. Fast reactions, like forming square when cavalry charges, run in Lua with no Claude call at all.",
+        "hardest_decision": "I didn't let Claude write commands. It can only pick from a fixed menu (move, attack, halt, form a line, square and a few others), and Python turns down anything that doesn't fit the live battle, like a dead unit, a target that's gone, or a gun sent out in front of the infantry. That limits how creative Claude can be. But the game is fragile (even putting my own text in the advisor box crashed it), so I'd rather give up some freedom than lose a battle to a crash. Each rejected order goes back to Claude with a reason, so it can fix it on the next decision.",
+        "results": [
+          "On the full-size test battle (20 units a side), Claude beat the game's AI 3 times. The latest run on that battle was too close to call.",
+          "On a smaller battle against 2 enemy cavalry units, it went 3 wins and 2 losses, plus 1 game crash while it was ahead.",
+          "0 rejected orders and 0 fallbacks to the game's AI in every logged battle Claude commanded. A decision takes about 6 to 9 seconds at the median.",
+          "717 Python tests and 199 Lua specs. CI runs them, plus ruff, import-linter and luacheck, on every pull request.",
+          "TODO: win rate on the evenly matched battles (test6 to test8) against the game's AI on Very Hard."
+        ],
+        "next": "My losses followed one pattern: the AI masses infantry on my center, my line breaks up into a blob facing different ways, and units get routed one at a time from the flanks. I've started on that with line regrouping and a flank reserve, but I still need results on even armies to know if it works. I also want to find the cause of the game crashes, which happen inside Napoleon.exe and not in my script, and then make the mod easy for other players to install."
+      }
     },
     {
       "name": "Streetline",
@@ -129,7 +142,20 @@
         }
       ],
       "repo": "https://github.com/NateJoshuaSmith/StreetLine",
-      "demo": ""
+      "demo": "",
+      "case_study": {
+        "problem": "Good skate spots mostly get passed around by word of mouth or buried in old Instagram posts. There wasn't one place to find a spot, see what it's like before you go, and find people to skate it with. I wanted one app that does all three.",
+        "approach": "It's a SwiftUI app on Firebase, with no server of my own. Firebase Auth handles accounts, Firestore holds spots, ratings, comments, chats and posts, and Storage holds photos and clips. The views go through service classes like SpotService and LobbyService instead of calling Firestore directly. Because the app talks straight to the database, the Firestore and Storage security rules in the repo are what stop one user from editing or deleting someone else's data.",
+        "hardest_decision": "Going without a backend meant some jobs had nowhere to run. The lobby chat is meant to forget messages after 24 hours, which would normally be a scheduled server job. Instead, the app hides old messages and deletes a batch of expired ones whenever someone opens the lobby, and a security rule lets any signed-in user delete a lobby message only once it's more than 24 hours old. It's less tidy than a cron job, but it kept the whole app on Firebase with nothing extra to deploy or pay for.",
+        "results": [
+          "A working iPhone app: about 13,500 lines of Swift in 66 files, built solo over 52 commits.",
+          "22 unit tests covering the username rules, the 13+ age check, nearby-place filtering and model logic.",
+          "172 lines of Firestore security rules, plus Storage rules, for who can create, edit and delete each kind of data.",
+          "It has no real users yet, so there are no usage numbers.",
+          "TODO: map load time with a realistic number of spots."
+        ],
+        "next": "The map loads every spot in the database and filters them on the phone. That's fine with a handful of spots but won't scale, so I'd switch to location-based queries with geohashes and only fetch what's near the map. Blocking is only enforced inside the app, not in the security rules, so I'd move it into the rules too. I'd also add UI tests for the main flows: sign up, add a spot, and chat."
+      }
     },
     {
       "name": "ChargeWatch",
@@ -143,8 +169,21 @@
         "Docker",
         "GitHub Actions"
       ],
+      "featured": true,
       "repo": "https://github.com/NateJoshuaSmith/ChargeWatch",
-      "demo": ""
+      "demo": "",
+      "case_study": {
+        "problem": "Subscriptions and free trials are easy to forget. They renew quietly, sometimes in other currencies, and you find out from your bank statement. I wanted a backend that tracks them, shows what you really pay each month, and texts you before anything renews.",
+        "approach": "It's a REST API in strict TypeScript on Express, with PostgreSQL through Prisma. Routes map URLs, controllers only deal with HTTP, and services hold the logic and are the only layer that touches the database. Money is stored as integer cents with a currency code, converted with cached exchange rates, and rounded once at the end of the monthly total. Households share subscriptions with live updates over Socket.IO, and Plaid's sandbox finds recurring payments from a test bank.",
+        "hardest_decision": "Reminders have to go out once a day, but the server runs on Render's free plan, which sleeps when nobody's using it. So instead of a timer inside the server, a GitHub Actions workflow wakes it up every day and calls a job endpoint protected by its own secret, not a user's login. A retry or a manual run could call that endpoint twice, so each reminder is saved as a row that's unique per subscription and renewal date, and the job skips any renewal that already has a sent reminder. Nobody gets the same text twice.",
+        "results": [
+          "27 endpoints, 8 tables and 3 migrations, deployed on Render with a Neon Postgres database.",
+          "Built over 34 merged pull requests. CI runs lint, type check, format check and build on every one.",
+          "No automated tests yet. CI catches type and style errors, but nothing runs the code.",
+          "TODO: response time for the monthly summary endpoint under load."
+        ],
+        "next": "Tests come first. I'd start with the reminder due-date logic and the ownership checks that keep users out of each other's data. Bank linking only works with Plaid's sandbox. Real banks would need Plaid production access, and webhooks instead of a manual sync button."
+      }
     },
     {
       "name": "nctrack",

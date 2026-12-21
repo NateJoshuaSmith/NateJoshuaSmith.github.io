@@ -501,6 +501,59 @@ h2.terminal {
 .feature ul.highlights li { margin-bottom: 6px; }
 .feature ul.highlights li::marker { color: var(--accent); }
 
+.feature.no-media { grid-template-columns: 1fr; }
+
+/* Case study: a "cat case-study.md" that opens under the card. */
+.case-study {
+  grid-column: 1 / -1;
+  margin-top: -8px;
+  border-top: 1px dashed var(--border);
+  padding-top: 14px;
+}
+.case-study summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  width: fit-content;
+  cursor: pointer;
+  list-style: none;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.95rem;
+}
+.case-study summary::-webkit-details-marker { display: none; }
+.case-study summary::before {
+  content: "\25B8"; /* ▸, turns to ▾ when open */
+  color: var(--accent);
+}
+.case-study[open] summary::before { content: "\25BE"; }
+.case-study .prompt { color: var(--accent); }
+.case-study .case-label { color: var(--muted); }
+.case-study summary:hover .case-label { color: var(--accent); }
+
+.case-body {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px 32px;
+  margin-top: 18px;
+}
+/* Only "how I built it" and "the hardest call" sit side by side. */
+.case-body section { grid-column: 1 / -1; }
+.case-body .case-approach,
+.case-body .case-hardest_decision { grid-column: auto; }
+.case-body h4 {
+  margin: 0 0 6px;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+.case-body h4::before { content: "## "; opacity: 0.6; }
+.case-body p { margin: 0; }
+.case-body ul { margin: 0; padding-left: 20px; }
+.case-body li { margin-bottom: 6px; }
+.case-body li::marker { color: var(--accent); }
+
 .feature-media img {
   display: block;
   width: 100%;
@@ -678,6 +731,8 @@ h2.terminal {
   .about { grid-template-columns: 1fr; gap: 16px; }
   .feature { grid-template-columns: 1fr; gap: 24px; padding: 20px; }
   .feature:nth-child(even) .feature-media { order: 0; }
+  .case-study { margin-top: -4px; }
+  .case-body { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 640px) {

@@ -100,11 +100,53 @@ function heading(project) {
   ]);
 }
 
+// The parts of a case study, in the order they show.
+const CASE_STUDY_PARTS = [
+  ["problem", "The problem"],
+  ["approach", "How I built it"],
+  ["hardest_decision", "The hardest call"],
+  ["results", "Results"],
+  ["next", "What I'd do next"],
+];
+
+// Anything from "TODO:" on is a note to myself, so it never shows on the page.
+function withoutTodo(text) {
+  return String(text || "").split("TODO:")[0].trim();
+}
+
+// An expandable "cat case-study.md" section. A plain <details>, so it opens
+// without JavaScript and with the keyboard.
+function caseStudy(study) {
+  const parts = [];
+  for (const [key, title] of CASE_STUDY_PARTS) {
+    const value = study[key];
+    let body = null;
+    if (Array.isArray(value)) {
+      const items = value.map(withoutTodo).filter(Boolean);
+      if (items.length) body = el("ul", {}, items.map((t) => el("li", { text: t })));
+    } else if (withoutTodo(value)) {
+      body = el("p", { text: withoutTodo(value) });
+    }
+    if (body) parts.push(el("section", { class: `case-${key}` }, [el("h4", { text: title }), body]));
+  }
+  if (!parts.length) return null;
+  const summary = el("summary", {}, [
+    el("span", { class: "case-cmd", "aria-hidden": "true" }, [
+      el("span", { class: "prompt", text: "$" }),
+      " cat case-study.md",
+    ]),
+    el("span", { class: "case-label", text: "Read the case study" }),
+  ]);
+  return el("details", { class: "case-study" }, [summary, el("div", { class: "case-body" }, parts)]);
+}
+
 function renderFeature(project) {
   const images = (project.images || []).map((img) =>
     el("img", { src: img.src, alt: img.alt, loading: "lazy" }),
   );
-  const media = el("div", { class: project.phone ? "feature-media phones" : "feature-media" }, images);
+  const media = images.length
+    ? el("div", { class: project.phone ? "feature-media phones" : "feature-media" }, images)
+    : null;
   const text = el("div", {}, [
     heading(project),
     el("p", { class: "summary", text: project.summary }),
@@ -114,7 +156,8 @@ function renderFeature(project) {
     chips(project.tech, "Built with"),
     projectLinks(project),
   ]);
-  return el("article", { class: "feature reveal" }, [text, media]);
+  const study = project.case_study ? caseStudy(project.case_study) : null;
+  return el("article", { class: media ? "feature reveal" : "feature no-media reveal" }, [text, media, study]);
 }
 
 function renderCard(project) {
@@ -762,7 +805,7 @@ function startSlides() {
   window.addEventListener("keydown", (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
-    if (e.key === " " && e.target.closest?.("a, button")) return;
+    if (e.key === " " && e.target.closest?.("a, button, summary")) return;
     if (e.key === "Home" || e.key === "End") {
       e.preventDefault();
       go(e.key === "Home" ? 0 : slides.length - 1);
