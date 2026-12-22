@@ -140,6 +140,373 @@ function caseStudy(study) {
   return el("details", { class: "case-study" }, [summary, el("div", { class: "case-body" }, parts)]);
 }
 
+// ---- Battle map -------------------------------------------------------------
+// A little top-down battle just above the Total War LLM General card, like the game's
+// tactical map: blue French units on the left, white Austrians on the right.
+// Every few seconds an order is typed at the top, the way the general sends
+// them, and a unit carries it out. Then the battle resets and plays again.
+
+const BATTLE_ROWS = 10; // the order line, a gap, then 8 rows of field
+const UNIT_SHAPES = {
+  line: ["[####]", "[####]"], // infantry in line
+  square: ["+--+", "|  |", "+--+"], // infantry in square, against cavalry
+  gun: ["o=="], // a cannon facing right
+  foe: ["[####]", "[####]"], // Austrian infantry
+  cavalry: ["<==="], // Austrian cavalry, riding left
+};
+
+function battleScene() {
+  const pre = el("pre", { class: "battle", "aria-hidden": "true" });
+  let cols = 0;
+  let units = {};
+  let shots = []; // muzzle flashes and cannonballs: { x, y, vx, ch, cls, life }
+  let arrow = null; // the planned move: { x0, x1, y }
+  let log = { text: "", typed: 0, ok: false };
+  let phase = 0;
+  let p = 0; // frames into the current phase
+  let tick = 0;
+
+  function measure() {
+    const probe = el("span", { text: "#".repeat(20) });
+    pre.append(probe);
+    const w = probe.getBoundingClientRect().width / 20 || 6;
+    probe.remove();
+    cols = Math.max(40, Math.floor(pre.clientWidth / w));
+  }
+
+  function reset() {
+    const ours = Math.round(cols * 0.12);
+    const theirs = Math.round(cols * 0.7);
+    units = {
+      u1: { x: ours, y: 2, shape: "line", cls: "b-ours" },
+      gun: { x: ours + 1, y: 5, shape: "gun", cls: "b-ours" },
+      u2: { x: ours, y: 7, shape: "line", cls: "b-ours" },
+      e1: { x: theirs, y: 2, shape: "foe", cls: "b-foe" },
+      e2: { x: theirs, y: 5, shape: "foe", cls: "b-foe", hits: 0 },
+      e3: { x: theirs + 8, y: 8, shape: "cavalry", cls: "b-foe" },
+    };
+    shots = [];
+    arrow = null;
+  }
+
+  // Type an order, one character a frame, then mark it valid.
+  function order(text, start = 0) {
+    if (p === start) log = { text, typed: 0, ok: false };
+    if (p >= start) log.typed = Math.min(text.length, p - start);
+    if (p === start + text.length + 4) log.ok = true;
+    return start + text.length + 4; // the frame the order is ready
+  }
+
+  // The battle, as a list of phases: [how many frames, what happens each frame].
+  const PHASES = [
+    // Unit 1 is ordered forward: a dotted arrow shows the move, then it marches.
+    [100, () => {
+      const u = units.u1;
+      const ready = order("unit 1: advance");
+      const goal = Math.round(cols * 0.12) + Math.round(cols * 0.2);
+      if (p === ready) arrow = { x0: u.x + 6, x1: goal + 6, y: u.y };
+      if (p > ready + 6 && u.x < goal) u.x = Math.min(goal, u.x + (cols * 0.2) / 55); // about 4 s
+      if (arrow) arrow.x0 = Math.round(u.x) + 6;
+      if (u.x >= goal) arrow = null;
+    }],
+    // Austrian cavalry charges unit 2, which forms square and turns it back.
+    [130, () => {
+      const cav = units.e3;
+      const u = units.u2;
+      const ready = order("unit 2: form square", 12);
+      const home = Math.round(cols * 0.7) + 8;
+      const reach = u.x + 9; // where the charge stops, just short of the square
+      if (p <= 60) cav.x = home - (home - reach) * (p / 60); // charging in
+      else if (p >= 85) cav.x = reach + (home - reach) * Math.min(1, (p - 85) / 40); // driven off
+      if (p === ready) u.shape = "square";
+      if (p > ready && p < 80 && cav.x <= u.x + 10 && tick % 3 === 0) {
+        shots.push({ x: u.x + 5, y: 8, vx: 0, ch: "*", cls: "b-flash", life: 2 });
+      }
+    }],
+    // The gun fires on the Austrian line: a flash, a cannonball, a hit.
+    [90, () => {
+      const gun = units.gun;
+      const target = units.e2;
+      const ready = order("gun: fire on enemy line");
+      if (p === ready || p === ready + 30) {
+        shots.push({ x: gun.x + 3, y: gun.y, vx: 0, ch: "*", cls: "b-flash", life: 3 });
+        shots.push({ x: gun.x + 4, y: gun.y, vx: 2.2, ch: "-", cls: "b-ball", life: 99, target });
+      }
+    }],
+    // Hold, then start again.
+    [50, () => {
+      order("all units: hold");
+      if (p === 49) reset();
+    }],
+  ];
+
+  function update() {
+    PHASES[phase][1]();
+    for (const s of shots) {
+      s.x += s.vx;
+      s.life--;
+      // A cannonball that reaches its target bursts and knocks a gap in the line.
+      if (s.target && s.x >= s.target.x) {
+        s.life = 0;
+        s.target.hits = Math.min(3, (s.target.hits || 0) + 1);
+        shots.push({ x: s.target.x, y: s.y, vx: 0, ch: "*", cls: "b-hit", life: 4 });
+      }
+    }
+    shots = shots.filter((s) => s.life > 0 && s.x < cols);
+    if (++p >= PHASES[phase][0]) {
+      p = 0;
+      phase = (phase + 1) % PHASES.length;
+    }
+    tick++;
+  }
+
+  function draw() {
+    const g = Array.from({ length: BATTLE_ROWS }, () => Array.from({ length: cols }, () => [" ", ""]));
+    // The field: a faint scatter of grass, the same every frame.
+    for (let r = 2; r < BATTLE_ROWS; r++) {
+      for (let c = 0; c < cols; c++) if (noise(c, r) < 0.04) g[r][c] = [".", "b-field"];
+    }
+    // The order line, like the general's terminal.
+    stamp(g, ["> " + log.text.slice(0, log.typed)], 0, 0, "b-order");
+    if (log.typed < log.text.length && tick % 4 < 2) stamp(g, ["_"], 2 + log.typed, 0, "b-order");
+    if (log.ok) stamp(g, ["ok"], 4 + log.text.length, 0, "b-ok");
+    // The planned move.
+    if (arrow) {
+      for (let c = arrow.x0 + 1; c < arrow.x1; c += 2) stamp(g, ["."], c, arrow.y, "b-arrow");
+      stamp(g, [">"], arrow.x1, arrow.y, "b-arrow");
+    }
+    for (const u of Object.values(units)) {
+      let shape = UNIT_SHAPES[u.shape];
+      // Each hit knocks a man out of the front of the line.
+      if (u.hits) shape = shape.map((row) => row.slice(0, 1) + " ".repeat(u.hits) + row.slice(1 + u.hits));
+      stamp(g, shape, u.x, u.y, u.cls);
+    }
+    for (const s of shots) stamp(g, [s.ch], s.x, s.y, s.cls);
+    renderGrid(pre, g);
+  }
+
+  function frame() {
+    update();
+    draw();
+  }
+
+  requestAnimationFrame(() => {
+    measure();
+    reset();
+    draw();
+    window.addEventListener("resize", () => {
+      measure();
+      reset();
+      phase = 0;
+      p = 0;
+    });
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let timer = null;
+    const play = () => (timer ??= setInterval(frame, 70));
+    const pause = () => {
+      clearInterval(timer);
+      timer = null;
+    };
+    if (!("IntersectionObserver" in window)) return play();
+    new IntersectionObserver(([entry]) => (entry.isIntersecting ? play() : pause())).observe(pre);
+  });
+  return pre;
+}
+
+// ---- Card scenes: shared pieces -------------------------------------------
+// Streetline and ChargeWatch get small looping scenes above their cards too,
+// built the same way as the battle map: a grid of characters redrawn about
+// 14 times a second, with a line at the top that types out what's happening.
+
+// Run a scene: measure how many characters fit across, set it up, then
+// redraw it on a timer while it's on screen. `init(cols)` returns the scene's
+// state; `draw(state, cols, tick)` moves things along and returns the grid.
+function sceneRunner(cls, init, draw) {
+  const pre = el("pre", { class: `scene ${cls}`, "aria-hidden": "true" });
+  let cols = 0;
+  let state = null;
+  let tick = 0;
+  function start() {
+    const probe = el("span", { text: "#".repeat(20) });
+    pre.append(probe);
+    const w = probe.getBoundingClientRect().width / 20 || 6;
+    probe.remove();
+    cols = Math.max(40, Math.floor(pre.clientWidth / w));
+    state = init(cols);
+    renderGrid(pre, draw(state, cols, tick));
+  }
+  requestAnimationFrame(() => {
+    start();
+    window.addEventListener("resize", start);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let timer = null;
+    const frame = () => renderGrid(pre, draw(state, cols, ++tick));
+    const play = () => (timer ??= setInterval(frame, 70));
+    const pause = () => {
+      clearInterval(timer);
+      timer = null;
+    };
+    if (!("IntersectionObserver" in window)) return play();
+    new IntersectionObserver(([entry]) => (entry.isIntersecting ? play() : pause())).observe(pre);
+  });
+  return pre;
+}
+
+const blankGrid = (rows, cols) => Array.from({ length: rows }, () => Array.from({ length: cols }, () => [" ", ""]));
+
+// The typed line at the top: say() starts a new message, draw() types it out
+// one character a frame and then adds a green "ok".
+function typedLine() {
+  const line = { text: "", typed: 0 };
+  return {
+    say(text) {
+      line.text = text;
+      line.typed = 0;
+    },
+    draw(g, tick) {
+      if (line.typed < line.text.length) line.typed++;
+      stamp(g, ["> " + line.text.slice(0, line.typed)], 0, 0, "sc-log");
+      if (line.typed < line.text.length && tick % 4 < 2) stamp(g, ["_"], 2 + line.typed, 0, "sc-log");
+      if (line.text && line.typed === line.text.length) stamp(g, ["ok"], 4 + line.text.length, 0, "sc-ok");
+    },
+  };
+}
+
+// ---- Streetline: pins dropping on skate spots -----------------------------
+// A side view of a street with a stair set, a rail, a ledge and a bank. One
+// by one a map pin drops onto each spot, bounces, and the spot gets saved,
+// like adding a spot in the app. Then the pins clear and it starts over.
+
+const SPOT_ROWS = 10; // the typed line, then the street; the ground is the last row
+const SPOTS = [
+  { at: 0.08, name: "7-stair", stars: 4, pin: [4, 4], art: ["__", "  |__", "     |__", "        |__"], top: 5 },
+  { at: 0.32, name: "flat rail", stars: 3, pin: [3, 5], art: ["=========", "|       |"], top: 7 },
+  { at: 0.55, name: "ledge", stars: 5, pin: [2, 5], art: ["+------+", "|______|"], top: 7 },
+  { at: 0.78, name: "bank", stars: 4, pin: [3, 3], art: ["    _", "   /|", "  / |", " /  |"], top: 5 },
+];
+const PIN = ["(@)", " v "];
+
+function spotsScene() {
+  return sceneRunner(
+    "spots",
+    () => ({ log: typedLine(), pins: [], next: 0, wait: 15 }),
+    (s, cols, tick) => {
+      const g = blankGrid(SPOT_ROWS, cols);
+      // The street: kerb and road along the bottom.
+      for (let c = 0; c < cols; c++) g[SPOT_ROWS - 1][c] = [noise(c, 5) < 0.15 ? "." : "_", "sc-ground"];
+      SPOTS.forEach((spot) => stamp(g, spot.art, Math.round(cols * spot.at), spot.top, "sc-thing"));
+
+      // Drop the next pin when it's time; once every spot has one, clear and restart.
+      if (--s.wait <= 0) {
+        if (s.next < SPOTS.length) {
+          const spot = SPOTS[s.next++];
+          s.pins.push({ spot, y: 1, vy: 0, bounced: false, landed: false, age: 0 });
+          s.wait = 70;
+        } else {
+          s.pins = [];
+          s.next = 0;
+          s.wait = 20;
+          s.log.say("");
+        }
+      }
+      for (const pin of s.pins) {
+        const x = Math.round(cols * pin.spot.at) + pin.spot.pin[0];
+        const floor = pin.spot.pin[1];
+        if (!pin.landed) {
+          pin.vy += 0.09; // falling
+          pin.y += pin.vy;
+          if (pin.y >= floor) {
+            pin.y = floor;
+            if (!pin.bounced) {
+              pin.vy = -0.45; // one small bounce
+              pin.bounced = true;
+            } else {
+              pin.landed = true;
+              s.log.say(`+ new spot: ${pin.spot.name}  ${"*".repeat(pin.spot.stars)}`);
+            }
+          }
+        } else pin.age++;
+        const fresh = pin === s.pins[s.pins.length - 1];
+        stamp(g, PIN, x, Math.round(pin.y), fresh ? "sc-pin" : "sc-pin-old");
+        // A little burst around the pin as it lands.
+        if (pin.landed && pin.age < 8) {
+          stamp(g, ["'"], x - 1, Math.round(pin.y) + 1, "sc-spark");
+          stamp(g, ["'"], x + 3, Math.round(pin.y) + 1, "sc-spark");
+        }
+      }
+      s.log.draw(g, tick);
+      return g;
+    },
+  );
+}
+
+// ---- ChargeWatch: renewals coming due --------------------------------------
+// A calendar strip scrolls toward a "today" marker, carrying subscriptions.
+// Three days before one renews, a bell rings and a reminder text goes out;
+// when it reaches today it renews and moves to next month.
+
+const RENEW_ROWS = 9;
+const DAY_W = 6; // characters per day on the strip
+const SUBSCRIPTIONS = [
+  { name: "music", price: "10.99", day: 2.6 },
+  { name: "stream", price: "15.49", day: 9 },
+  { name: "cloud", price: "2.99", day: 16 },
+  { name: "gym", price: "40.00", day: 23 },
+];
+
+function renewalsScene() {
+  return sceneRunner(
+    "renewals",
+    () => ({ log: typedLine(), offset: 0, subs: SUBSCRIPTIONS.map((sub) => ({ ...sub, warned: false, flash: 0 })) }),
+    (s, cols, tick) => {
+      const g = blankGrid(RENEW_ROWS, cols);
+      const today = Math.max(8, Math.round(cols * 0.15));
+      s.offset += 0.03; // days go by, about 2.5 seconds each
+      // The ruler: a tick and a date for every day, scrolling left.
+      for (let c = 0; c < cols; c++) {
+        const day = s.offset + (c - today) / DAY_W;
+        const atTick = (day - Math.floor(day)) * DAY_W < 1;
+        g[5][c] = [atTick ? "|" : "-", "cw-ruler"];
+        if (atTick) stamp(g, [String((((Math.floor(day) % 30) + 30) % 30) + 1)], c, 6, "cw-date");
+      }
+      // Today: a marker down through the strip.
+      stamp(g, ["today"], today - 2, 1, "cw-today");
+      for (let r = 2; r <= 5; r++) g[r][today] = ["|", "cw-today"];
+
+      for (const sub of s.subs) {
+        const left = sub.day - s.offset; // days until it renews
+        const x = Math.round(today + left * DAY_W);
+        if (left <= 3 && !sub.warned) {
+          sub.warned = true;
+          s.log.say(`text sent: ${sub.name} renews in 3 days ($${sub.price})`);
+        }
+        if (left <= 0) {
+          sub.flash = 18;
+          sub.day += 30; // renewed: see you next month
+          sub.warned = false;
+          s.log.say(`renewed: ${sub.name}  -$${sub.price}`);
+        }
+        const tag = `[${sub.name} $${sub.price}]`;
+        if (sub.flash > 0) {
+          sub.flash--;
+          stamp(g, [tag], today + 2, 4, "cw-flash");
+        }
+        stamp(g, [tag], x, 4, "cw-tag");
+        if (left > 0 && left <= 3 && tick % 10 < 6) stamp(g, ["(!)"], x, 3, "cw-bell");
+      }
+      // Added up in whole cents, like ChargeWatch does, then shown as dollars.
+      const cents = SUBSCRIPTIONS.reduce((sum, sub) => sum + Math.round(sub.price * 100), 0);
+      const total = `monthly: $${(cents / 100).toFixed(2)}`;
+      stamp(g, [total], cols - total.length - 1, 8, "cw-total");
+      s.log.draw(g, tick);
+      return g;
+    },
+  );
+}
+
+// Which scene goes above which card, by the "scene" field in projects.json.
+const SCENES = { battle: battleScene, spots: spotsScene, renewals: renewalsScene };
+
 function renderFeature(project) {
   const images = (project.images || []).map((img) =>
     el("img", { src: img.src, alt: img.alt, loading: "lazy" }),
@@ -928,7 +1295,13 @@ async function main() {
     renderProfile(data.profile);
     document
       .getElementById("featured")
-      .replaceChildren(...data.projects.filter((p) => p.featured).map(renderFeature));
+      .replaceChildren(
+        // A project with a "scene" gets that little animation as a
+        // decoration just above its card.
+        ...data.projects
+          .filter((p) => p.featured)
+          .flatMap((p) => (SCENES[p.scene] ? [SCENES[p.scene](), renderFeature(p)] : [renderFeature(p)])),
+      );
     list.replaceChildren(...data.projects.filter((p) => !p.featured).map(renderCard));
     document.getElementById("experience-list").replaceChildren(...(data.experience || []).map(renderJob));
   } catch {

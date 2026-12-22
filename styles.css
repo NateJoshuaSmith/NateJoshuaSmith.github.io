@@ -479,7 +479,7 @@ h2.terminal {
   background: var(--surface);
   box-shadow: var(--shadow);
 }
-.feature:nth-child(even) .feature-media { order: -1; }
+.feature:nth-of-type(even) .feature-media { order: -1; }
 
 .feature h3 {
   margin: 0;
@@ -499,6 +499,57 @@ h2.terminal {
 .feature ul.highlights li::marker { color: var(--accent); }
 
 .feature.no-media { grid-template-columns: 1fr; }
+
+/* Small looping scenes above the featured cards, as decorations on the page
+   rather than part of the cards (script.js): a top-down battle for Total War,
+   pins dropping on skate spots for Streetline, renewals for ChargeWatch. */
+.battle,
+.scene {
+  margin: 0 0 -8px;
+  padding: 0 4px;
+  overflow: hidden;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: pre;
+}
+.battle .b-order { color: var(--muted); }
+.battle .b-ok    { color: var(--status); }
+.battle .b-ours  { color: #3b82f6; }
+.battle .b-foe   { color: #e7e5e4; }
+.battle .b-arrow { color: var(--accent); }
+.battle .b-flash { color: #fbbf24; text-shadow: 0 0 6px #f59e0b; }
+.battle .b-ball  { color: #fbbf24; }
+.battle .b-hit   { color: #f97316; text-shadow: 0 0 6px #ea580c; }
+.battle .b-field { color: #78716c; opacity: 0.5; }
+/* Light mode: the white Austrians would vanish on a light background. */
+@media (prefers-color-scheme: light) {
+  .battle .b-foe { color: #78716c; }
+  .battle .b-flash,
+  .battle .b-ball { color: #d97706; }
+}
+
+.scene .sc-log    { color: var(--muted); }
+.scene .sc-ok     { color: var(--status); }
+.scene .sc-ground { color: #78716c; opacity: 0.6; }
+.scene .sc-thing  { color: #a8a29e; }
+.scene .sc-pin    { color: #f43f5e; text-shadow: 0 0 6px #e11d48; }
+.scene .sc-pin-old { color: #f43f5e; opacity: 0.45; }
+.scene .sc-spark  { color: #fbbf24; }
+.scene .cw-ruler  { color: #78716c; opacity: 0.7; }
+.scene .cw-date   { color: var(--muted); opacity: 0.8; }
+.scene .cw-today  { color: var(--accent); }
+.scene .cw-tag    { color: #34d399; }
+.scene .cw-bell   { color: #fbbf24; text-shadow: 0 0 6px #f59e0b; }
+.scene .cw-flash  { color: #f8fafc; text-shadow: 0 0 8px #34d399; }
+.scene .cw-total  { color: var(--text); }
+@media (prefers-color-scheme: light) {
+  .scene .sc-thing { color: #57534e; }
+  .scene .cw-tag   { color: #059669; }
+  .scene .cw-flash { color: #065f46; }
+  .scene .cw-bell  { color: #d97706; }
+}
 
 /* Case study: a "cat case-study.md" that opens under the card. */
 .case-study {
@@ -718,7 +769,7 @@ h2.terminal {
 @media (max-width: 800px) {
   .about { grid-template-columns: 1fr; gap: 16px; }
   .feature { grid-template-columns: 1fr; gap: 24px; padding: 20px; }
-  .feature:nth-child(even) .feature-media { order: 0; }
+  .feature:nth-of-type(even) .feature-media { order: 0; }
   .case-study { margin-top: -4px; }
   .case-body { grid-template-columns: 1fr; }
 }

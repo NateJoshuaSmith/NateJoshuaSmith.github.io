@@ -85,6 +85,7 @@
       ],
       "status": "In progress",
       "featured": true,
+      "scene": "battle",
       "images": [
         {
           "src": "images/total-war-loop.svg",
@@ -126,6 +127,7 @@
         "Google Places API"
       ],
       "featured": true,
+      "scene": "spots",
       "phone": true,
       "images": [
         {
@@ -170,6 +172,7 @@
         "GitHub Actions"
       ],
       "featured": true,
+      "scene": "renewals",
       "repo": "https://github.com/NateJoshuaSmith/ChargeWatch",
       "demo": "",
       "case_study": {
