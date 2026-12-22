@@ -421,17 +421,33 @@ function boatGrid() {
   return g;
 }
 
+// Move a boat, gull or satellite. They glide smoothly between frames (a
+// short CSS transition), but when one comes back on screen it has to jump
+// straight to its starting spot. Otherwise it would glide all the way from
+// where it left last time, zooming across the scene.
+function moveTo(node, transform) {
+  if (node.hidden) {
+    node.style.transition = "none";
+    node.style.transform = transform;
+    void node.offsetWidth; // apply the jump now, before the transition comes back
+    node.style.transition = "";
+    node.hidden = false;
+  } else node.style.transform = transform;
+}
+
 // Float the boat on the wave under it: it rises and falls with the swell
 // and tilts with the slope of the water.
 function placeBoat(boatEl, boat, sea, cell, t) {
-  boatEl.hidden = !boat.active;
-  if (!boat.active) return;
+  if (!boat.active) {
+    boatEl.hidden = true;
+    return;
+  }
   const mid = boat.x + 7; // the middle of the hull
   const bob = (surfaceAt(mid, t) - 1.1) * cell.h * 0.5;
   const slope = (surfaceAt(mid + 5, t) - surfaceAt(mid - 5, t)) * cell.h * 0.5;
   const tilt = Math.max(-5, Math.min(5, ((Math.atan2(slope, 10 * cell.w) * 180) / Math.PI) * 1.5));
   const y = sea.offsetTop + (SKY_ROWS - 5) * cell.h + bob;
-  boatEl.style.transform = `translate(${boat.x * cell.w}px, ${y}px) rotate(${tilt.toFixed(2)}deg)`;
+  moveTo(boatEl, `translate(${boat.x * cell.w}px, ${y}px) rotate(${tilt.toFixed(2)}deg)`);
 }
 
 // ---- Gulls and satellite ------------------------------------------------
@@ -462,7 +478,7 @@ function drawSky(sky, gulls, satEl, moonEl, width, tick) {
     g.x += 2.2; // about 30 px a second
     gulls.forEach((gull, i) => {
       const bob = Math.sin(tick / 9 + i * 2) * 3; // a gentle rise and fall as they glide
-      gull.style.transform = `translate(${(g.x - GULL_GAPS[i]).toFixed(1)}px, ${bob.toFixed(1)}px)`;
+      moveTo(gull, `translate(${(g.x - GULL_GAPS[i]).toFixed(1)}px, ${bob.toFixed(1)}px)`);
     });
     if (g.x - GULL_GAPS[GULL_GAPS.length - 1] > width) {
       g.active = false;
@@ -482,7 +498,7 @@ function drawSky(sky, gulls, satEl, moonEl, width, tick) {
     k = k * k * (3 - 2 * k); // ease in and out
     const under = Math.max(sat.y, moonEl.offsetTop + moonEl.offsetHeight + 6);
     const y = sat.y + (under - sat.y) * k + float;
-    satEl.style.transform = `translate(${sat.x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    moveTo(satEl, `translate(${sat.x.toFixed(1)}px, ${y.toFixed(1)}px)`);
     // The light blinks: on for about half a second, off for a second.
     satEl.querySelector(".light").classList.toggle("off", tick % 21 >= 7);
     if (sat.x < -100 || sat.x > width + 10) {
@@ -500,8 +516,9 @@ function drawSky(sky, gulls, satEl, moonEl, width, tick) {
       sky.next = "satellite";
     }
   }
-  gulls.forEach((gull) => (gull.hidden = !g.active));
-  satEl.hidden = !sat.active;
+  // Hide whoever isn't flying. They show again when moveTo next places them.
+  if (!g.active) gulls.forEach((gull) => (gull.hidden = true));
+  if (!sat.active) satEl.hidden = true;
 }
 
 // ---- Moonlight ----------------------------------------------------------
@@ -737,6 +754,10 @@ function startBeach() {
   const boatEl = el("pre", { class: "boat", "aria-hidden": "true" });
   renderGrid(boatEl, boatGrid());
   beach.append(boatEl);
+  // Everything that flies or sails starts hidden; moveTo puts each one in
+  // place before it shows, so nothing slides in from the corner on load.
+  boatEl.hidden = true;
+  gulls.forEach((gull) => (gull.hidden = true));
   let ripples = [];
 
   // Click (or tap) the water to make a ripple.
