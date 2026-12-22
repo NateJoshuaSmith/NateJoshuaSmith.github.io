@@ -136,8 +136,9 @@ h1, h2, h3, .brand { font-family: var(--heading); }
   position: absolute;
   right: 6%;
   top: 6px; /* high in the top-right corner of the sky */
-  font-size: 5.5px;
+  font-size: 9px;
   font-weight: 700;
+  line-height: 1;
   color: transparent;
   background: linear-gradient(160deg, #f8fafc, #cbd5e1 60%, #94a3b8);
   -webkit-background-clip: text;
@@ -155,14 +156,43 @@ h1, h2, h3, .brand { font-family: var(--heading); }
 
 .gull {
   position: absolute;
+  left: 0;
   font-size: 14px;
   font-weight: 700;
   color: var(--muted);
+  transition: transform 0.07s linear; /* smooth between animation frames */
 }
-/* Gulls stay in the strip of sky above the text (the hero's top padding). */
-.gull-1 { top: 22px; left: 55%; }
-.gull-2 { top: 46px; left: 70%; font-size: 11px; }
-.gull-3 { top: 10px; left: 82%; font-size: 12px; }
+/* Gulls stay in the strip of sky above the text (the hero's top padding).
+   script.js flies them across now and then, like the boat. */
+.gull-1 { top: 22px; }
+.gull-2 { top: 46px; font-size: 11px; }
+.gull-3 { top: 10px; font-size: 12px; }
+
+/* Between the gulls' visits, a satellite drifts across high up, with a
+   red light that blinks. */
+.satellite {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 6px; /* tiny: far away in space */
+  font-weight: 700;
+  line-height: 1;
+  white-space: pre;
+  opacity: 0.8;
+  transition: transform 0.07s linear;
+}
+.satellite .body  { color: #e2e8f0; }
+.satellite .fill  { color: #cbd5e1; opacity: 0.8; } /* shading inside the round body */
+.satellite .blue  { color: #93c5fd; text-shadow: 0 0 4px #3b82f6, 0 0 10px #2563eb; } /* steady blue glow */
+.satellite .light {
+  color: #f87171;
+  text-shadow: 0 0 4px #ef4444, 0 0 10px #dc2626, 0 0 18px #b91c1c;
+}
+.satellite .light.off {
+  color: #7f1d1d;
+  text-shadow: none;
+}
 
 /* The sea: rows of characters, colored lighter at the surface and deeper below. */
 .sea {
@@ -234,12 +264,18 @@ h1, h2, h3, .brand { font-family: var(--heading); }
   color: #fde68a;
   text-shadow: 0 0 6px #fbbf24, 0 0 14px #f59e0b; /* warm glow */
 }
+/* Islands on the horizon: faint and blue-gray, like they're seen through haze. */
+.sea .isle      { color: #94a3b8; opacity: 0.35; }
+.sea .isle-fill { color: #64748b; opacity: 0.3; }
+.sea .isle-tree { color: #6b9080; opacity: 0.5; } /* hazy pine green */
+.sea .moonlight        { color: #e2e8f0; opacity: 0.55; }
+.sea .moonlight-bright { color: #f8fafc; text-shadow: 0 0 6px rgb(226 232 240 / 0.6); }
+.sea .isle-foam { color: #f8fafc; opacity: 0.55; }
 .sea .fish    { color: #fdba74; }
 .sea .splash,
 .sea .ripple  { color: #ffffff; }
 
-/* Night: a moon instead of the sun, twinkling stars, and the gulls go to sleep.
-   The sun and moon share the same white coloring. */
+/* Twinkling stars, day and night. */
 .star {
   position: absolute;
   font-family: ui-monospace, Menlo, Consolas, monospace;
@@ -248,7 +284,7 @@ h1, h2, h3, .brand { font-family: var(--heading); }
   color: #e2e8f0;
   opacity: 0.75;
 }
-.night .gull { display: none; }
+.night .gull { opacity: 0.6; } /* dimmer after dark */
 
 .hero-inner {
   display: flex;
@@ -666,15 +702,6 @@ h2.terminal {
   .terminal .cmd::after { animation: blink 1s steps(1) infinite; }
 
   /* Back waves move slower than front waves, which gives a sense of depth. */
-  /* Gulls glide across with CSS; script.js swaps their characters to flap. */
-  .gull { animation: fly 34s linear infinite; }
-  .gull-2 { animation-duration: 46s; animation-delay: -20s; }
-  .gull-3 { animation-duration: 40s; animation-delay: -8s; }
-}
-
-@keyframes fly {
-  from { left: -40px; }
-  to   { left: 100%; }
 }
 
 @keyframes nudge {
@@ -698,7 +725,7 @@ h2.terminal {
 
 @media (max-width: 640px) {
   .hero { padding: 38px 0 180px; } /* 10px more room at the bottom for the scroll arrow */
-  .sun { font-size: 4px; right: 12px; top: 6px; }
+  .sun { font-size: 6.5px; right: 12px; top: 6px; }
   .sea, .boat { font-size: 10px; }
   .scroll-hint { bottom: calc(14 * 1.05 * 10px + 4px); }
   .scroll-hint span:first-child { display: none; } /* phones: just the arrow */

@@ -231,14 +231,25 @@ function noise(a, b) {
   return n - Math.floor(n);
 }
 
+// Dark patches on the moon: [x, y, size, darkness], with x and y from -1
+// to 1 across the face. The big ones are the "seas", the small ones craters.
+const MOON_SPOTS = [
+  [0.15, -0.35, 0.38, 0.32],
+  [0.45, 0.05, 0.3, 0.28],
+  [0.05, 0.3, 0.28, 0.25],
+  [0.55, 0.5, 0.12, 0.35],
+  [-0.2, -0.05, 0.14, 0.3],
+  [0.35, -0.65, 0.1, 0.35],
+];
+
 // Sun or moon: a sphere of characters. For each character cell inside the
 // circle, work out the 3D point on the sphere's surface and how much light
 // hits it, then pick a character from SHADES by brightness.
 // The sun gets a swirl pattern that turns with `angle`, so it spins.
 // The moon is lit from the side (a gibbous moon) and has craters.
 function sphereText(angle, night) {
-  const rows = 22;
-  const cols = 36; // characters are about 0.6 as wide as they are tall
+  const rows = night ? 14 : 22;
+  const cols = night ? 23 : 36; // characters are about 0.6 as wide as they are tall
   const stretch = (cols * 0.6) / rows;
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
@@ -256,8 +267,15 @@ function sphereText(angle, night) {
       let brightness;
       if (night) {
         const light = Math.max(0, 0.75 * x - 0.2 * y + 0.63 * z);
-        const crater = noise(Math.round(x * 7), Math.round(y * 7)) < 0.2 ? 0.25 : 0;
-        brightness = 0.06 + 0.9 * light - crater;
+        // Dark seas and a few round craters, each darker in the middle.
+        let dark = 0;
+        for (const [cx, cy, size, depth] of MOON_SPOTS) {
+          const k = 1 - Math.hypot(x - cx, y - cy) / size;
+          if (k > 0) dark = Math.max(dark, depth * Math.min(1, k * 2));
+        }
+        // A thin bright rim on the sunlit edge.
+        const rim = d > 0.8 && x > 0.2 ? 0.15 : 0;
+        brightness = 0.08 + 0.92 * light - dark + rim;
       } else {
         const light = Math.max(0, -0.4 * x - 0.4 * y + 0.82 * z);
         // Rotate the point around the vertical axis, then read the swirl there.
@@ -416,6 +434,155 @@ function placeBoat(boatEl, boat, sea, cell, t) {
   boatEl.style.transform = `translate(${boat.x * cell.w}px, ${y}px) rotate(${tilt.toFixed(2)}deg)`;
 }
 
+// ---- Gulls and satellite ------------------------------------------------
+
+// The sky takes turns, like the boat: the three gulls fly across together,
+// then the sky is empty for a while, then a satellite drifts over with its
+// red light blinking, then empty again, then the gulls come back.
+const GULL_GAPS = [0, 70, 150]; // how far behind the first gull the others fly, in px
+// The satellite: a round body with a blue light in its middle, one antenna
+// on top, and the red light at the antenna's tip. Each piece is [text, class].
+const SATELLITE = [
+  [["  ", ""], ["*", "light"]],
+  [["  ", ""], ["|", "body"]],
+  [[" .-.", "body"]],
+  [["(", "body"], [":", "fill"], ["o", "blue"], [":", "fill"], [")", "body"]],
+  [[" '-'", "body"]],
+];
+
+function makeSky(width) {
+  // Start with the gulls already partway across, so they're in the first frame.
+  return { next: "satellite", gulls: { x: width * 0.55, active: true }, sat: { active: false }, wait: 0 };
+}
+
+function drawSky(sky, gulls, satEl, moonEl, width, tick) {
+  const g = sky.gulls;
+  const sat = sky.sat;
+  if (g.active) {
+    g.x += 2.2; // about 30 px a second
+    gulls.forEach((gull, i) => {
+      const bob = Math.sin(tick / 9 + i * 2) * 3; // a gentle rise and fall as they glide
+      gull.style.transform = `translate(${(g.x - GULL_GAPS[i]).toFixed(1)}px, ${bob.toFixed(1)}px)`;
+    });
+    if (g.x - GULL_GAPS[GULL_GAPS.length - 1] > width) {
+      g.active = false;
+      sky.wait = random(150, 350); // 10 to 25 seconds of empty sky
+    }
+  } else if (sat.active) {
+    sat.x += sat.dir * 1.1; // slower than the gulls: it's much higher up
+    // It floats gently up and down as it drifts, like it's weightless.
+    const float = Math.sin(tick / 14) * 3;
+    // As it nears the moon it dips down to pass underneath, then rises back
+    // to its own height once it's past. `k` goes 0 -> 1 -> 0 across the moon.
+    const satW = satEl.offsetWidth;
+    const moonMid = moonEl.offsetLeft + moonEl.offsetWidth / 2;
+    const clear = moonEl.offsetWidth / 2 + satW / 2 + 10; // close enough to be under it
+    const dist = Math.abs(sat.x + satW / 2 - moonMid);
+    let k = dist < clear ? 1 : Math.max(0, 1 - (dist - clear) / 80); // 80 px to dip or rise
+    k = k * k * (3 - 2 * k); // ease in and out
+    const under = Math.max(sat.y, moonEl.offsetTop + moonEl.offsetHeight + 6);
+    const y = sat.y + (under - sat.y) * k + float;
+    satEl.style.transform = `translate(${sat.x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    // The light blinks: on for about half a second, off for a second.
+    satEl.querySelector(".light").classList.toggle("off", tick % 21 >= 7);
+    if (sat.x < -100 || sat.x > width + 10) {
+      sat.active = false;
+      sky.wait = random(150, 350);
+    }
+  } else if (--sky.wait <= 0) {
+    if (sky.next === "satellite") {
+      // Cross the top of the sky, either way, at a random height.
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      Object.assign(sat, { active: true, dir, x: dir > 0 ? -100 : width + 10, y: Math.round(random(10, 40)) });
+      sky.next = "gulls";
+    } else {
+      Object.assign(g, { active: true, x: -40 });
+      sky.next = "satellite";
+    }
+  }
+  gulls.forEach((gull) => (gull.hidden = !g.active));
+  satEl.hidden = !sat.active;
+}
+
+// ---- Moonlight ----------------------------------------------------------
+
+// The moon's reflection: a shimmering path of light on the water below it,
+// narrow at the horizon and wider closer to the beach.
+function drawMoonlight(grid, moonCol, t) {
+  for (let w = 0; w < WATER_ROWS; w++) {
+    const r = SKY_ROWS + w;
+    const half = 1 + w * 1.3; // how far the path spreads either side
+    for (let c = Math.floor(moonCol - half); c <= Math.ceil(moonCol + half); c++) {
+      const edge = Math.abs(c - moonCol) / half; // 0 in the middle, 1 at the sides
+      const n = noise(c * 3 + w, Math.floor(t * 5)); // glints come and go
+      if (n < 0.75 - edge * 0.5) stamp(grid, [n < 0.25 ? "=" : "-"], c, r, n < 0.12 ? "moonlight-bright" : "moonlight");
+    }
+  }
+}
+
+// ---- Islands ------------------------------------------------------------
+
+// A few islands far out on the horizon, drawn into the scene like the boat:
+// outlines with dimmer ":" and ";" shading inside. They're low, faint and
+// tinted blue-gray like haze over the water, so they read as far away.
+// Small pine trees grow on the two big ones.
+// Each one sits a row down into the water, so waves lap its shore.
+const ISLANDS = [
+  {
+    at: 0.06, // how far across the scene, 0 = left edge
+    art: [
+      "          ^",
+      "      ^  /^\\",
+      "     /^\\ /^\\",
+      "      |   |",
+      "    _.-';:;'-._",
+      "_.-';:;:;:;:;:;'-._",
+    ],
+  },
+  {
+    at: 0.27,
+    art: ["_.-;:;-._"],
+  },
+  {
+    at: 0.8,
+    art: [
+      "      ^",
+      "     /^\\   ^",
+      "      |   /^\\",
+      "   _.-';:;'-.__",
+      "_.';:;:;:;:;:;:'-._",
+    ],
+  },
+];
+
+function drawIslands(grid, cols, t) {
+  for (const { at, art } of ISLANDS) {
+    const x = Math.round(cols * at);
+    const top = SKY_ROWS - art.length + 2; // bottom row down in the waves
+    art.forEach((line, dy) => {
+      [...line].forEach((ch, dx) => {
+        if (ch === " ") return;
+        const cls = "^/\\|".includes(ch) ? "isle-tree" : ":;".includes(ch) ? "isle-fill" : "isle";
+        stamp(grid, [ch], x + dx, top + dy, cls);
+      });
+    });
+
+    // Surf: white foam breaking along the shore. It's thickest at the two
+    // ends of the beach and flickers as the waves come and go.
+    const shore = top + art.length; // the row of water just below the island
+    const width = art[art.length - 1].length;
+    for (let c = x - 2; c < x + width + 2; c++) {
+      const edge = c < x + 2 || c >= x + width - 2; // near either end of the beach
+      const n = noise(c, Math.floor(t * 3)); // changes a few times a second
+      if (n < (edge ? 0.7 : 0.35)) stamp(grid, [n < 0.15 ? "'" : "."], c, shore, "isle-foam");
+    }
+    // Spray flicking up at the ends of the beach, beside the island.
+    for (const c of [x - 1, x + width]) {
+      if (noise(c, Math.floor(t * 4) + 7) < 0.4) stamp(grid, ["'"], c, shore - 1, "isle-foam");
+    }
+  }
+}
+
 function makeVisitors(cols) {
   return {
     boat: { x: cols * 0.65, active: true, wait: 0 },
@@ -540,6 +707,7 @@ function startBeach() {
   // How many characters fit across, and how big one character cell is.
   let cols = 0;
   let cell = { w: 7, h: 14 };
+  let moonCol = 0;
   function measure() {
     const probe = el("span", { text: "~".repeat(20) });
     sea.append(probe);
@@ -547,11 +715,25 @@ function startBeach() {
     probe.remove();
     cell = { w: box.width / 20 || 7, h: parseFloat(getComputedStyle(sea).lineHeight) || 14 };
     cols = Math.ceil(sea.clientWidth / cell.w) + 1;
+    // The column of water right under the middle of the moon.
+    const moon = sun.getBoundingClientRect();
+    moonCol = (moon.left + moon.width / 2 - sea.getBoundingClientRect().left) / cell.w;
   }
   measure();
   window.addEventListener("resize", measure);
 
   const visitors = makeVisitors(cols);
+  const sky = makeSky(hero.clientWidth);
+  const satEl = el(
+    "span",
+    { class: "satellite", "aria-hidden": "true" },
+    SATELLITE.flatMap((line, i) => [
+      ...line.map(([text, cls]) => el("span", { class: cls, text })),
+      i < SATELLITE.length - 1 ? "\n" : "",
+    ]),
+  );
+  satEl.hidden = true;
+  beach.append(satEl);
   const boatEl = el("pre", { class: "boat", "aria-hidden": "true" });
   renderGrid(boatEl, boatGrid());
   beach.append(boatEl);
@@ -571,11 +753,14 @@ function startBeach() {
   let tick = 0;
   function frame() {
     const grid = sceneGrid(cols, t);
+    drawMoonlight(grid, moonCol, t);
+    drawIslands(grid, cols, t);
     drawVisitors(grid, visitors, cols, t);
     placeBoat(boatEl, visitors.boat, sea, cell, t);
     ripples = drawRipples(grid, ripples);
     renderGrid(sea, grid);
     gulls.forEach((g, i) => (g.textContent = GULL_FRAMES[(Math.floor(tick / 3) + i) % 4]));
+    drawSky(sky, gulls, satEl, sun, hero.clientWidth, tick);
     // Twinkle: a few stars change character each frame.
     for (const star of stars) {
       if (Math.random() < 0.04) star.textContent = "*+.".charAt(Math.floor(Math.random() * 3));
