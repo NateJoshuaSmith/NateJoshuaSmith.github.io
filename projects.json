@@ -221,6 +221,29 @@
       }
     },
     {
+      "name": "World DB Economic Indicators",
+      "summary": "Led a 4-person team that extended the World database with GDP, trade, and labor tables for 22 countries using World Bank data, and wrote 12 analytical SQL queries with joins, subqueries, and ranking.",
+      "tech": [
+        "MySQL",
+        "SQL",
+        "Database design"
+      ],
+      "diagrams": [
+        {
+          "label": "ER diagram",
+          "src": "images/world-db-er-diagram.png",
+          "alt": "ER diagram: Country has one-to-many relationships with City, Economic_Indicators, Trade_Statistics, Labor_Force and Country_Language."
+        },
+        {
+          "label": "Relational schema",
+          "src": "images/world-db-schema.jpg",
+          "alt": "Relational schema: six tables with their columns and keys. The other five tables each reference Country by its code."
+        }
+      ],
+      "repo": "https://github.com/NateJoshuaSmith/database-design",
+      "demo": ""
+    },
+    {
       "name": "nctrack",
       "summary": "A command-line tracker for NeetCode 150 practice. It logs attempts and notes, and schedules reviews with a simplified SM-2 spaced-repetition algorithm.",
       "tech": [
@@ -229,17 +252,6 @@
         "pytest"
       ],
       "repo": "https://github.com/NateJoshuaSmith/leetcode-srs",
-      "demo": ""
-    },
-    {
-      "name": "World DB Economic Indicators",
-      "summary": "Led a 4-person team that extended the World database with GDP, trade, and labor tables for 22 countries using World Bank data, and wrote 12 analytical SQL queries with joins, subqueries, and ranking.",
-      "tech": [
-        "MySQL",
-        "SQL",
-        "Database design"
-      ],
-      "repo": "https://github.com/NateJoshuaSmith/database-design",
       "demo": ""
     },
     {

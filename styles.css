@@ -747,6 +747,37 @@ h2.terminal {
 .card:hover { border-color: var(--accent); transform: translateY(-2px); }
 .card.loading { color: var(--muted); }
 
+/* A card with diagrams takes the whole row. Its previews sit side by side,
+   or stacked on a phone. */
+.has-diagrams { grid-column: 1 / -1; }
+.diagrams {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.diagrams a {
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.diagrams a:hover { color: var(--accent); }
+.diagrams img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 2;
+  object-fit: contain;
+  margin-bottom: 6px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+}
+.diagrams a:hover img { border-color: var(--accent); }
+@media (min-width: 641px) {
+  .diagrams { grid-template-columns: 1fr 1fr; }
+}
+
 .card-head {
   display: flex;
   align-items: baseline;

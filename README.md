@@ -40,6 +40,8 @@ A featured card can have `clips` instead of `images`: one screen that plays shor
 - `poster` is the still shown before the clip plays, and to anyone who has reduced motion turned on.
 - A clip plays muted, and only while it's on screen. It downloads the first time it plays.
 
+A small card can have `diagrams`: previews that open full size when clicked. Each has a `label`, `src` and `alt`.
+
 ## Case studies
 
 A featured project can have an optional `case_study`. It shows as a "Read the case study" section that opens under the card. It's a plain `<details>`, so it works without JavaScript and with the keyboard.
