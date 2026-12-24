@@ -22,7 +22,7 @@ Edit `projects.json`. Each project is one entry:
 
 Set `"featured": true` to show a project as a big card at the top. Featured cards can also have `highlights` (a list of short lines) and `images` (each with `src` and `alt`).
 
-A featured card can have `clips` instead of `images`: one phone that plays short, silent screen recordings, with a button for each.
+A featured card can have `clips` instead of `images`: one screen that plays short, silent screen recordings, with a button for each.
 
 ```json
 "clips": [
@@ -35,7 +35,8 @@ A featured card can have `clips` instead of `images`: one phone that plays short
 ]
 ```
 
-- Clips are 600×1304 MP4s in `videos/`, 10 to 15 seconds and under 2 MB each.
+- Clips are MP4s in `videos/`, 10 to 15 seconds and about 2 MB or less each. Phone clips are 600×1304.
+- For a website, add `"wide_clips": true` to the project and use 1280×960 clips.
 - `poster` is the still shown before the clip plays, and to anyone who has reduced motion turned on.
 - A clip plays muted, and only while it's on screen. It downloads the first time it plays.
 

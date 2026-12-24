@@ -184,6 +184,27 @@
       ],
       "featured": true,
       "scene": "renewals",
+      "wide_clips": true,
+      "clips": [
+        {
+          "label": "One total",
+          "caption": "Add a plan priced in euros and see the total in dollars.",
+          "video": "videos/chargewatch-total.mp4",
+          "poster": "videos/chargewatch-total.jpg"
+        },
+        {
+          "label": "Bank sync",
+          "caption": "Find subscriptions in a linked test bank with one click.",
+          "video": "videos/chargewatch-bank.mp4",
+          "poster": "videos/chargewatch-bank.jpg"
+        },
+        {
+          "label": "Live sharing",
+          "caption": "Share a plan and your roommate sees it right away.",
+          "video": "videos/chargewatch-household.mp4",
+          "poster": "videos/chargewatch-household.jpg"
+        }
+      ],
       "repo": "https://github.com/NateJoshuaSmith/ChargeWatch",
       "demo": "",
       "case_study": {

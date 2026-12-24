@@ -512,10 +512,11 @@ const PLAYER_ICONS = {
   pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',
 };
 
-// One phone that plays short silent clips, with a button for each clip.
+// One screen that plays short silent clips, with a button for each clip.
+// It's phone-shaped, or wide for websites ("wide_clips" in projects.json).
 // It plays only while on screen, and a clip downloads only when it first plays.
 // With reduced motion it shows the still image until someone presses play.
-function clipPlayer(name, clips) {
+function clipPlayer(name, clips, wide) {
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const video = el("video", { playsinline: "", loop: "", preload: "none" });
   video.muted = true; // browsers only autoplay muted video
@@ -580,7 +581,7 @@ function clipPlayer(name, clips) {
     wantsPlay = false; // can't tell when it's visible, so wait for a press
   }
 
-  return el("div", { class: "feature-media clip-player" }, [
+  return el("div", { class: wide ? "feature-media clip-player wide" : "feature-media clip-player" }, [
     screen,
     el("div", { class: "clip-tabs", role: "group", "aria-label": `${name} clips` }, tabs),
     caption,
@@ -592,7 +593,7 @@ function renderFeature(project) {
     el("img", { src: img.src, alt: img.alt, loading: "lazy" }),
   );
   let media = null;
-  if (project.clips?.length) media = clipPlayer(project.name, project.clips);
+  if (project.clips?.length) media = clipPlayer(project.name, project.clips, project.wide_clips);
   else if (images.length) {
     media = el("div", { class: project.phone ? "feature-media phones" : "feature-media" }, images);
   }
