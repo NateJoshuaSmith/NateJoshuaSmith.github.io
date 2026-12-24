@@ -206,7 +206,7 @@
         }
       ],
       "repo": "https://github.com/NateJoshuaSmith/ChargeWatch",
-      "demo": "",
+      "demo": "https://chargewatch.onrender.com",
       "case_study": {
         "problem": "Subscriptions and free trials are easy to forget. They renew quietly, sometimes in other currencies, and you find out from your bank statement. I wanted a backend that tracks them, shows what you really pay each month, and texts you before anything renews.",
         "approach": "It's a REST API in strict TypeScript on Express, with PostgreSQL through Prisma. Routes map URLs, controllers only deal with HTTP, and services hold the logic and are the only layer that touches the database. Money is stored as integer cents with a currency code, converted with cached exchange rates, and rounded once at the end of the monthly total. Households share subscriptions with live updates over Socket.IO, and Plaid's sandbox finds recurring payments from a test bank.",
