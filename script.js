@@ -507,13 +507,95 @@ function renewalsScene() {
 // Which scene goes above which card, by the "scene" field in projects.json.
 const SCENES = { battle: battleScene, spots: spotsScene, renewals: renewalsScene };
 
+const PLAYER_ICONS = {
+  play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',
+};
+
+// One phone that plays short silent clips, with a button for each clip.
+// It plays only while on screen, and a clip downloads only when it first plays.
+// With reduced motion it shows the still image until someone presses play.
+function clipPlayer(name, clips) {
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const video = el("video", { playsinline: "", loop: "", preload: "none" });
+  video.muted = true; // browsers only autoplay muted video
+  const icon = el("span", { class: "clip-icon" });
+  const toggle = el("button", { type: "button", class: "clip-toggle" }, icon);
+  const screen = el("div", { class: "clip-screen" }, [video, toggle]);
+  const caption = el("p", { class: "clip-caption" });
+  const tabs = clips.map((clip) => el("button", { type: "button", text: clip.label }));
+
+  let current = clips[0];
+  let onScreen = false;
+  let wantsPlay = !still; // false once someone presses pause
+
+  function showState() {
+    screen.classList.toggle("paused", video.paused);
+    icon.innerHTML = video.paused ? PLAYER_ICONS.play : PLAYER_ICONS.pause;
+    toggle.setAttribute("aria-label", `${video.paused ? "Play" : "Pause"} clip: ${current.label}`);
+  }
+
+  function update() {
+    // play() is refused in some cases, like iPhone Low Power Mode. The play
+    // button is showing then, so there's nothing else to do.
+    if (wantsPlay && onScreen) video.play().catch(showState);
+    else video.pause();
+    showState();
+  }
+
+  function select(index) {
+    current = clips[index];
+    tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(i === index)));
+    caption.textContent = current.caption;
+    video.setAttribute("aria-label", `${name} app: ${current.caption}`);
+    video.poster = current.poster;
+    video.src = current.video;
+    update();
+  }
+
+  tabs.forEach((tab, i) =>
+    tab.addEventListener("click", () => {
+      wantsPlay = !still;
+      select(i);
+    }),
+  );
+  toggle.addEventListener("click", () => {
+    wantsPlay = video.paused;
+    update();
+  });
+  video.addEventListener("play", showState);
+  video.addEventListener("pause", showState);
+  select(0);
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(
+      (entries) => {
+        onScreen = entries[entries.length - 1].isIntersecting;
+        update();
+      },
+      { threshold: 0.4 },
+    ).observe(screen);
+  } else {
+    onScreen = true;
+    wantsPlay = false; // can't tell when it's visible, so wait for a press
+  }
+
+  return el("div", { class: "feature-media clip-player" }, [
+    screen,
+    el("div", { class: "clip-tabs", role: "group", "aria-label": `${name} clips` }, tabs),
+    caption,
+  ]);
+}
+
 function renderFeature(project) {
   const images = (project.images || []).map((img) =>
     el("img", { src: img.src, alt: img.alt, loading: "lazy" }),
   );
-  const media = images.length
-    ? el("div", { class: project.phone ? "feature-media phones" : "feature-media" }, images)
-    : null;
+  let media = null;
+  if (project.clips?.length) media = clipPlayer(project.name, project.clips);
+  else if (images.length) {
+    media = el("div", { class: project.phone ? "feature-media phones" : "feature-media" }, images);
+  }
   const text = el("div", {}, [
     heading(project),
     el("p", { class: "summary", text: project.summary }),

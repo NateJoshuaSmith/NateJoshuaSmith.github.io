@@ -624,6 +624,99 @@ h2.terminal {
 }
 .phones img:nth-child(2) { transform: translateY(-16px); }
 
+/* Clip player: one phone, a button per clip, and a caption. */
+.clip-player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.clip-screen {
+  position: relative;
+  width: 260px;
+  max-width: 100%;
+  aspect-ratio: 600 / 1304; /* the clips' size, so nothing jumps as they load */
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 32px;
+  background: var(--chip);
+  box-shadow: var(--shadow);
+}
+.clip-screen video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* The whole screen is the play/pause button. Its icon sits in the corner
+   while playing and in the middle when paused. */
+.clip-toggle {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+}
+.clip-icon {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+}
+.clip-icon svg { width: 60%; height: 60%; }
+.paused .clip-icon {
+  right: calc(50% - 32px);
+  bottom: calc(50% - 32px);
+  width: 64px;
+  height: 64px;
+}
+.clip-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 16px;
+}
+.clip-tabs button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.clip-tabs button:hover { border-color: var(--accent); }
+.clip-tabs button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.clip-tabs button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.clip-toggle:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+.clip-caption {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  text-align: center;
+}
+
 /* Project grid */
 .more-title { margin-top: 48px; }
 
@@ -770,6 +863,12 @@ h2.terminal {
   .about { grid-template-columns: 1fr; gap: 16px; }
   .feature { grid-template-columns: 1fr; gap: 24px; padding: 20px; }
   .feature:nth-of-type(even) .feature-media { order: 0; }
+
+  .feature:nth-child(even) .feature-media { order: 0; }
+  .feature .feature-media.clip-player { order: -1; }
+  /* Small enough that the phone and its buttons fit on a phone screen together. */
+  .clip-screen { width: 230px; border-radius: 28px; }
+  .clip-tabs button { padding: 0 10px; font-size: 0.85rem; }
   .case-study { margin-top: -4px; }
   .case-body { grid-template-columns: 1fr; }
 }

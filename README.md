@@ -22,6 +22,23 @@ Edit `projects.json`. Each project is one entry:
 
 Set `"featured": true` to show a project as a big card at the top. Featured cards can also have `highlights` (a list of short lines) and `images` (each with `src` and `alt`).
 
+A featured card can have `clips` instead of `images`: one phone that plays short, silent screen recordings, with a button for each.
+
+```json
+"clips": [
+  {
+    "label": "Find a spot",
+    "caption": "One short line on what the clip shows.",
+    "video": "videos/my-clip.mp4",
+    "poster": "videos/my-clip.jpg"
+  }
+]
+```
+
+- Clips are 600×1304 MP4s in `videos/`, about 10 seconds and under 2 MB each.
+- `poster` is the still shown before the clip plays, and to anyone who has reduced motion turned on.
+- A clip plays muted, and only while it's on screen. It downloads the first time it plays.
+
 ## Case studies
 
 A featured project can have an optional `case_study`. It shows as a "Read the case study" section that opens under the card. It's a plain `<details>`, so it works without JavaScript and with the keyboard.

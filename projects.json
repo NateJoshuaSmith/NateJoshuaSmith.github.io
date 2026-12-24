@@ -114,7 +114,7 @@
       "highlights": [
         "Community map of skate spots with tag, difficulty, and distance filters",
         "Spot pages with photos, ratings, comments, trick clips, and directions",
-        "Faster map loads from Firestore queries redesigned around composite indexes",
+        "Live chat and lobby that update in real time with Firestore listeners",
         "Friends, 1:1 chat, a 24-hour lobby chat, and posts for finding people to skate with",
         "Report and block tools across posts, comments, chat, and accounts"
       ],
@@ -128,19 +128,24 @@
       ],
       "featured": true,
       "scene": "spots",
-      "phone": true,
-      "images": [
+      "clips": [
         {
-          "src": "images/streetline-home.jpg",
-          "alt": "Streetline home screen with Map, Skate With, Favorites, and Lobby buttons"
+          "label": "Find a spot",
+          "caption": "Browse the map and open a spot to see its details.",
+          "video": "videos/streetline-find-a-spot.mp4",
+          "poster": "videos/streetline-find-a-spot.jpg"
         },
         {
-          "src": "images/streetline-map.jpg",
-          "alt": "Streetline map with a skate spot pin, its details card, and filters"
+          "label": "Add a spot",
+          "caption": "Drop a pin, tag it, and share it with everyone.",
+          "video": "videos/streetline-add-a-spot.mp4",
+          "poster": "videos/streetline-add-a-spot.jpg"
         },
         {
-          "src": "images/streetline-spot-detail.jpg",
-          "alt": "Streetline spot detail page"
+          "label": "Live chat",
+          "caption": "Message a friend and see replies as they arrive.",
+          "video": "videos/streetline-live-chat.mp4",
+          "poster": "videos/streetline-live-chat.jpg"
         }
       ],
       "repo": "https://github.com/NateJoshuaSmith/StreetLine",
