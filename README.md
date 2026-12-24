@@ -35,7 +35,7 @@ A featured card can have `clips` instead of `images`: one phone that plays short
 ]
 ```
 
-- Clips are 600×1304 MP4s in `videos/`, about 10 seconds and under 2 MB each.
+- Clips are 600×1304 MP4s in `videos/`, 10 to 15 seconds and under 2 MB each.
 - `poster` is the still shown before the clip plays, and to anyone who has reduced motion turned on.
 - A clip plays muted, and only while it's on screen. It downloads the first time it plays.
 

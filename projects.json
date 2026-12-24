@@ -146,6 +146,12 @@
           "caption": "Message a friend and see replies as they arrive.",
           "video": "videos/streetline-live-chat.mp4",
           "poster": "videos/streetline-live-chat.jpg"
+        },
+        {
+          "label": "Skate With",
+          "caption": "Post a session and see who's in.",
+          "video": "videos/streetline-skate-with.mp4",
+          "poster": "videos/streetline-skate-with.jpg"
         }
       ],
       "repo": "https://github.com/NateJoshuaSmith/StreetLine",

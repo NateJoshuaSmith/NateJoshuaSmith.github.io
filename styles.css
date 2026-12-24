@@ -868,6 +868,7 @@ h2.terminal {
   .feature .feature-media.clip-player { order: -1; }
   /* Small enough that the phone and its buttons fit on a phone screen together. */
   .clip-screen { width: 230px; border-radius: 28px; }
+  .clip-tabs { display: grid; grid-template-columns: 1fr 1fr; width: 230px; max-width: 100%; }
   .clip-tabs button { padding: 0 10px; font-size: 0.85rem; }
   .case-study { margin-top: -4px; }
   .case-body { grid-template-columns: 1fr; }
