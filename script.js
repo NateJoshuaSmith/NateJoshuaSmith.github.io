@@ -588,6 +588,17 @@ function clipPlayer(name, clips, wide) {
   ]);
 }
 
+// Diagram previews on a featured card. Each one opens the full-size picture in a new tab,
+// where a phone can zoom in on it.
+function diagramLinks(diagrams) {
+  return el("div", { class: "diagrams" }, diagrams.map((d) =>
+    el("a", { href: d.src, target: "_blank", rel: "noopener", "aria-label": `${d.label}, full size, opens in a new tab` }, [
+      el("img", { src: d.src, alt: d.alt, loading: "lazy" }),
+      el("span", { text: `${d.label} \u2197` }),
+    ]),
+  ));
+}
+
 function renderFeature(project) {
   const images = (project.images || []).map((img) =>
     el("img", { src: img.src, alt: img.alt, loading: "lazy" }),
@@ -600,6 +611,7 @@ function renderFeature(project) {
   const text = el("div", {}, [
     heading(project),
     el("p", { class: "summary", text: project.summary }),
+    project.diagrams ? diagramLinks(project.diagrams) : null,
     project.highlights
       ? el("ul", { class: "highlights" }, project.highlights.map((h) => el("li", { text: h })))
       : null,
@@ -610,22 +622,10 @@ function renderFeature(project) {
   return el("article", { class: media ? "feature reveal" : "feature no-media reveal" }, [text, media, study]);
 }
 
-// Small previews on a card. Each one opens the full-size picture in a new tab,
-// where a phone can zoom in on it.
-function diagramLinks(diagrams) {
-  return el("div", { class: "diagrams" }, diagrams.map((d) =>
-    el("a", { href: d.src, target: "_blank", rel: "noopener", "aria-label": `${d.label}, full size, opens in a new tab` }, [
-      el("img", { src: d.src, alt: d.alt, loading: "lazy" }),
-      el("span", { text: `${d.label} \u2197` }),
-    ]),
-  ));
-}
-
 function renderCard(project) {
-  return el("li", { class: project.diagrams ? "card has-diagrams reveal" : "card reveal" }, [
+  return el("li", { class: "card reveal" }, [
     heading(project),
     el("p", { text: project.summary }),
-    project.diagrams ? diagramLinks(project.diagrams) : null,
     chips(project.tech, "Built with"),
     projectLinks(project),
   ]);

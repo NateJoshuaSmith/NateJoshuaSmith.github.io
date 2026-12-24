@@ -40,7 +40,7 @@ A featured card can have `clips` instead of `images`: one screen that plays shor
 - `poster` is the still shown before the clip plays, and to anyone who has reduced motion turned on.
 - A clip plays muted, and only while it's on screen. It downloads the first time it plays.
 
-A small card can have `diagrams`: previews that open full size when clicked. Each has a `label`, `src` and `alt`.
+A featured card can have `diagrams`: previews that open full size when clicked. Each has a `label`, `src` and `alt`.
 
 ## Case studies
 

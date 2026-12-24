@@ -747,13 +747,11 @@ h2.terminal {
 .card:hover { border-color: var(--accent); transform: translateY(-2px); }
 .card.loading { color: var(--muted); }
 
-/* A card with diagrams takes the whole row. Its previews sit side by side,
-   or stacked on a phone. */
-.has-diagrams { grid-column: 1 / -1; }
+/* Diagram previews: side by side, or stacked on a phone. */
 .diagrams {
   display: grid;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 16px;
+  margin: 18px 0;
 }
 .diagrams a {
   color: var(--text);
