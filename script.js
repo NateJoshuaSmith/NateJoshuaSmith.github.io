@@ -623,7 +623,9 @@ function renderFeature(project) {
     projectLinks(project),
   ]);
   const study = project.case_study ? caseStudy(project.case_study) : null;
-  return el("article", { class: media ? "feature reveal" : "feature no-media reveal" }, [text, media, study]);
+  let kind = media ? "feature reveal" : "feature no-media reveal";
+  if (project.wide_clips === "game") kind += " game-feature"; // bigger video column
+  return el("article", { class: kind }, [text, media, study]);
 }
 
 function renderCard(project) {

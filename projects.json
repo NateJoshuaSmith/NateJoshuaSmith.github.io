@@ -101,13 +101,6 @@
           "poster": "videos/total-war-volley.jpg"
         }
       ],
-      "diagrams": [
-        {
-          "label": "How one decision works",
-          "src": "images/total-war-loop.svg",
-          "alt": "Diagram of the loop: the game sends unit state to a Python bridge, Claude picks orders, a validator checks them, and the game carries them out every 3 seconds."
-        }
-      ],
       "repo": "https://github.com/NateJoshuaSmith/total-war-llm-general",
       "demo": "",
       "case_study": {

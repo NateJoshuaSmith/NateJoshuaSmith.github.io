@@ -655,6 +655,13 @@ h2.terminal {
 .game .clip-screen {
   aspect-ratio: 1280 / 702; /* game footage, cropped from 1920x1052 */
 }
+/* Game footage needs room to read Claude's parchment box: on wide screens
+   the video takes the bigger, right-hand column. */
+@media (min-width: 801px) {
+  .feature.game-feature { grid-template-columns: 2fr 3fr; }
+  .feature.game-feature > :first-child { grid-column: 1; grid-row: 1; }
+  .feature.game-feature .feature-media { grid-column: 2; grid-row: 1; order: 0; }
+}
 /* The whole screen is the play/pause button. Its icon sits in the corner
    while playing and in the middle when paused. */
 .clip-toggle {
