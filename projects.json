@@ -99,6 +99,12 @@
           "caption": "The line stops at musket range, faces the enemy, and fires until it breaks.",
           "video": "videos/total-war-volley.mp4",
           "poster": "videos/total-war-volley.jpg"
+        },
+        {
+          "label": "Square",
+          "caption": "Enemy cavalry charges. The game-side reflex forms square on its own, with no wait for Claude.",
+          "video": "videos/total-war-square.mp4",
+          "poster": "videos/total-war-square.jpg"
         }
       ],
       "repo": "https://github.com/NateJoshuaSmith/total-war-llm-general",
