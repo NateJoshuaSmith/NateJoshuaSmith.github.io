@@ -37,6 +37,7 @@ A featured card can have `clips` instead of `images`: one screen that plays shor
 
 - Clips are MP4s in `videos/`, 10 to 15 seconds and about 2 MB or less each. Phone clips are 600×1304.
 - For a website, add `"wide_clips": true` to the project and use 1280×960 clips.
+- For game footage, use `"wide_clips": "game"` and 1280×702 clips (16:9 with the window edges cropped).
 - `poster` is the still shown before the clip plays, and to anyone who has reduced motion turned on.
 - A clip plays muted, and only while it's on screen. It downloads the first time it plays.
 

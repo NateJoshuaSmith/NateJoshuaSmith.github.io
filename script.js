@@ -513,7 +513,8 @@ const PLAYER_ICONS = {
 };
 
 // One screen that plays short silent clips, with a button for each clip.
-// It's phone-shaped, or wide for websites ("wide_clips" in projects.json).
+// It's phone-shaped, or wide for websites ("wide_clips" in projects.json),
+// or 16:9 for game footage ("wide_clips": "game").
 // It plays only while on screen, and a clip downloads only when it first plays.
 // With reduced motion it shows the still image until someone presses play.
 function clipPlayer(name, clips, wide) {
@@ -548,7 +549,7 @@ function clipPlayer(name, clips, wide) {
     current = clips[index];
     tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(i === index)));
     caption.textContent = current.caption;
-    video.setAttribute("aria-label", `${name} app: ${current.caption}`);
+    video.setAttribute("aria-label", `${name}${wide === "game" ? "" : " app"}: ${current.caption}`);
     video.poster = current.poster;
     video.src = current.video;
     update();
@@ -581,7 +582,10 @@ function clipPlayer(name, clips, wide) {
     wantsPlay = false; // can't tell when it's visible, so wait for a press
   }
 
-  return el("div", { class: wide ? "feature-media clip-player wide" : "feature-media clip-player" }, [
+  // "wide_clips": "game" is for 16:9 game footage instead of 4:3 websites.
+  let kind = "feature-media clip-player";
+  if (wide) kind += wide === "game" ? " wide game" : " wide";
+  return el("div", { class: kind }, [
     screen,
     el("div", { class: "clip-tabs", role: "group", "aria-label": `${name} clips` }, tabs),
     caption,

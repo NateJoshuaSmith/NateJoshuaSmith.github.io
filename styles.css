@@ -652,6 +652,9 @@ h2.terminal {
   aspect-ratio: 4 / 3;
   border-radius: 12px;
 }
+.game .clip-screen {
+  aspect-ratio: 1280 / 702; /* game footage, cropped from 1920x1052 */
+}
 /* The whole screen is the play/pause button. Its icon sits in the corner
    while playing and in the middle when paused. */
 .clip-toggle {

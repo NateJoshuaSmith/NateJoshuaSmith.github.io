@@ -70,24 +70,40 @@
   "projects": [
     {
       "name": "Total War LLM General",
-      "summary": "A mod where Claude replaces the battle AI in Napoleon: Total War and commands the enemy army in real time.",
+      "summary": "A mod where Claude commands an army in Napoleon: Total War, live, against the game's own battle AI.",
       "highlights": [
         "A Lua script inside the battle streams every unit's state to Python every 3 seconds",
         "Claude picks orders from a fixed menu, and Python checks each one against the live unit list before the game sees it",
-        "If a Claude call fails or is slow, the game's own AI takes over, so a battle never stalls",
-        "CI runs pytest, ruff, import-linter, luacheck, and busted on every pull request"
+        "Fast reactions run in the game itself, like forming square when cavalry charges",
+        "If a Claude call fails or is slow, units keep their orders and then hand back to the game's AI, so a battle never stalls"
       ],
       "tech": [
         "Python",
         "Lua",
-        "Claude API",
+        "Claude Code",
         "GitHub Actions"
       ],
       "status": "In progress",
       "featured": true,
       "scene": "battle",
-      "images": [
+      "wide_clips": "game",
+      "clips": [
         {
+          "label": "March",
+          "caption": "Claude marches two regiments out as one line. The parchment box shows its plan and orders live.",
+          "video": "videos/total-war-march.mp4",
+          "poster": "videos/total-war-march.jpg"
+        },
+        {
+          "label": "Volley",
+          "caption": "The line stops at musket range, faces the enemy, and fires until it breaks.",
+          "video": "videos/total-war-volley.mp4",
+          "poster": "videos/total-war-volley.jpg"
+        }
+      ],
+      "diagrams": [
+        {
+          "label": "How one decision works",
           "src": "images/total-war-loop.svg",
           "alt": "Diagram of the loop: the game sends unit state to a Python bridge, Claude picks orders, a validator checks them, and the game carries them out every 3 seconds."
         }
@@ -95,15 +111,14 @@
       "repo": "https://github.com/NateJoshuaSmith/total-war-llm-general",
       "demo": "",
       "case_study": {
-        "problem": "The battle AI in Napoleon: Total War is weak and predictable. It makes the same moves every battle, so once you learn them there's no challenge left. I wanted to see if Claude could command the enemy army instead, live, without breaking the game.",
+        "problem": "The battle AI in Napoleon: Total War is weak and predictable. It makes the same moves every battle, so once you learn them there's no challenge left. I wanted to see if Claude could command an army instead, live, without breaking the game.",
         "approach": "A small Lua script inside the battle writes every unit's position, men, ammo and morale to a file every 3 seconds. A Python bridge reads that file, turns it into a short text report, and asks Claude for orders with one short Claude Code call per decision. Claude picks from a fixed menu of orders, and Python checks each one against the live unit list before writing an orders file for Lua to carry out. Fast reactions, like forming square when cavalry charges, run in Lua with no Claude call at all.",
         "hardest_decision": "I didn't let Claude write commands. It can only pick from a fixed menu (move, attack, halt, form a line, square and a few others), and Python turns down anything that doesn't fit the live battle, like a dead unit, a target that's gone, or a gun sent out in front of the infantry. That limits how creative Claude can be. But the game is fragile (even putting my own text in the advisor box crashed it), so I'd rather give up some freedom than lose a battle to a crash. Each rejected order goes back to Claude with a reason, so it can fix it on the next decision.",
         "results": [
           "On the full-size test battle (20 units a side), Claude beat the game's AI 3 times. The latest run on that battle was too close to call.",
           "On a smaller battle against 2 enemy cavalry units, it went 3 wins and 2 losses, plus 1 game crash while it was ahead.",
           "0 rejected orders and 0 fallbacks to the game's AI in every logged battle Claude commanded. A decision takes about 6 to 9 seconds at the median.",
-          "717 Python tests and 199 Lua specs. CI runs them, plus ruff, import-linter and luacheck, on every pull request.",
-          "TODO: win rate on the evenly matched battles (test6 to test8) against the game's AI on Very Hard."
+          "1,100+ Python tests and 240+ Lua specs. CI runs them, plus ruff, import-linter and luacheck, on every pull request."
         ],
         "next": "My losses followed one pattern: the AI masses infantry on my center, my line breaks up into a blob facing different ways, and units get routed one at a time from the flanks. I've started on that with line regrouping and a flank reserve, but I still need results on even armies to know if it works. I also want to find the cause of the game crashes, which happen inside Napoleon.exe and not in my script, and then make the mod easy for other players to install."
       }
