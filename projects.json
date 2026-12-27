@@ -102,7 +102,7 @@
         },
         {
           "label": "Square",
-          "caption": "Enemy cavalry charges. The game-side reflex forms square on its own, with no wait for Claude.",
+          "caption": "Claude thinks in seconds; a cavalry charge doesn't wait. So the plan is Claude's, and split-second reactions like forming square run inside the game.",
           "video": "videos/total-war-square.mp4",
           "poster": "videos/total-war-square.jpg"
         }
@@ -112,7 +112,7 @@
       "case_study": {
         "problem": "The battle AI in Napoleon: Total War is weak and predictable. It makes the same moves every battle, so once you learn them there's no challenge left. I wanted to see if Claude could command an army instead, live, without breaking the game.",
         "approach": "A small Lua script inside the battle writes every unit's position, men, ammo and morale to a file every 3 seconds. A Python bridge reads that file, turns it into a short text report, and asks Claude for orders with one short Claude Code call per decision. Claude picks from a fixed menu of orders, and Python checks each one against the live unit list before writing an orders file for Lua to carry out. Fast reactions, like forming square when cavalry charges, run in Lua with no Claude call at all.",
-        "hardest_decision": "I didn't let Claude write commands. It can only pick from a fixed menu (move, attack, halt, form a line, square and a few others), and Python turns down anything that doesn't fit the live battle, like a dead unit, a target that's gone, or a gun sent out in front of the infantry. That limits how creative Claude can be. But the game is fragile (even putting my own text in the advisor box crashed it), so I'd rather give up some freedom than lose a battle to a crash. Each rejected order goes back to Claude with a reason, so it can fix it on the next decision.",
+        "hardest_decision": "I didn't let Claude write commands. It can only pick from a fixed menu (move, attack, halt, form a line, square and a few others), and Python turns down anything that doesn't fit the live battle, like a dead unit, a target that's gone, or a gun sent out in front of the infantry. That limits how creative Claude can be. But the game is fragile (even putting my own text in the advisor box crashed it), so I'd rather give up some freedom than lose a battle to a crash. Each rejected order goes back to Claude with a reason, so it can fix it on the next decision. The second call was what Claude shouldn't decide at all. In my first full battle, French cavalry broke three of Claude's regiments one after another: each order to form square reached the game about 8.5 seconds after the report, and a charge is faster than that. So forming square moved into the game as an instant reflex. Claude still sets the plan, and the game handles the split second.",
         "results": [
           "On the full-size test battle (20 units a side), Claude beat the game's AI 3 times. The latest run on that battle was too close to call.",
           "On a smaller battle against 2 enemy cavalry units, it went 3 wins and 2 losses, plus 1 game crash while it was ahead.",
