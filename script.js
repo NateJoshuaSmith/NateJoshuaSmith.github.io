@@ -510,6 +510,8 @@ const SCENES = { battle: battleScene, spots: spotsScene, renewals: renewalsScene
 const PLAYER_ICONS = {
   play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
   pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',
+  enter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  exit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
 };
 
 // One screen that plays short silent clips, with a button for each clip.
@@ -523,7 +525,11 @@ function clipPlayer(name, clips, wide) {
   video.muted = true; // browsers only autoplay muted video
   const icon = el("span", { class: "clip-icon" });
   const toggle = el("button", { type: "button", class: "clip-toggle" }, icon);
-  const screen = el("div", { class: "clip-screen" }, [video, toggle]);
+  // Full screen: the whole screen element where browsers allow it, so the
+  // buttons stay on it; on iPhone, the phone's own video player instead.
+  const canFull = Boolean(document.fullscreenEnabled || document.webkitFullscreenEnabled || video.webkitEnterFullscreen);
+  const full = canFull ? el("button", { type: "button", class: "clip-full" }) : null;
+  const screen = el("div", { class: "clip-screen" }, [video, toggle, full]);
   const caption = el("p", { class: "clip-caption" });
   const tabs = clips.map((clip) => el("button", { type: "button", text: clip.label }));
 
@@ -553,6 +559,7 @@ function clipPlayer(name, clips, wide) {
     video.poster = current.poster;
     video.src = current.video;
     update();
+    showFull();
   }
 
   tabs.forEach((tab, i) =>
@@ -565,6 +572,30 @@ function clipPlayer(name, clips, wide) {
     wantsPlay = video.paused;
     update();
   });
+  function fullElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement;
+  }
+  function showFull() {
+    if (!full) return;
+    const on = fullElement() === screen;
+    full.innerHTML = on ? PLAYER_ICONS.exit : PLAYER_ICONS.enter;
+    full.setAttribute("aria-label", `${on ? "Exit" : "Enter"} full screen: ${current.label}`);
+  }
+  if (full) {
+    full.addEventListener("click", () => {
+      if (fullElement() === screen) {
+        (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      } else if (screen.requestFullscreen) {
+        screen.requestFullscreen().catch(() => {});
+      } else if (screen.webkitRequestFullscreen) {
+        screen.webkitRequestFullscreen();
+      } else {
+        video.webkitEnterFullscreen();
+      }
+    });
+    document.addEventListener("fullscreenchange", showFull);
+    document.addEventListener("webkitfullscreenchange", showFull);
+  }
   video.addEventListener("play", showState);
   video.addEventListener("pause", showState);
   select(0);
